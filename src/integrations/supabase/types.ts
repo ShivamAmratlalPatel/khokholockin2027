@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          badge_group: string
+          code: string
+          created_at: string
+          description: string
+          icon: string
+          id: string
+          name: string
+          sort_order: number
+          target: number
+        }
+        ComputedFields: never
+        Insert: {
+          badge_group: string
+          code: string
+          created_at?: string
+          description: string
+          icon: string
+          id?: string
+          name: string
+          sort_order: number
+          target: number
+        }
+        Update: {
+          badge_group?: string
+          code?: string
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          target?: number
+        }
+        Relationships: []
+      }
       activities: {
         Row: {
           activity_date: string
@@ -49,6 +86,116 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "activities_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_users: {
+        Row: {
+          created_at: string
+          id: string
+          password_hash: string
+          session_version: number
+          updated_at: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          password_hash: string
+          session_version?: number
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          password_hash?: string
+          session_version?: number
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          admin_id: string | null
+          admin_username: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          target_id: string | null
+          target_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id?: string | null
+          admin_username: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string | null
+          admin_username?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+          target_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      participant_achievements: {
+        Row: {
+          achievement_id: string
+          awarded_at: string
+          earned_on: string
+          id: string
+          participant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          achievement_id: string
+          awarded_at?: string
+          earned_on: string
+          id?: string
+          participant_id: string
+        }
+        Update: {
+          achievement_id?: string
+          awarded_at?: string
+          earned_on?: string
+          id?: string
+          participant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "participant_achievements_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "participant_achievements_participant_id_fkey"
             columns: ["participant_id"]
             isOneToOne: false
             referencedRelation: "participants"
@@ -92,6 +239,7 @@ export type Database = {
       participants: {
         Row: {
           active: boolean
+          approved: boolean
           club: string
           created_at: string
           id: string
@@ -100,6 +248,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          approved?: boolean
           club: string
           created_at?: string
           id?: string
@@ -107,6 +256,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          approved?: boolean
           club?: string
           created_at?: string
           id?: string

@@ -12,7 +12,9 @@ import {
   isDateKey,
   type ActivityEntry,
   type Athlete,
+  type DailyScore,
   type LeaderboardCategory,
+  type LeaderboardRow,
 } from "./leaderboards";
 import type { CategoryKey } from "./placeholder-data";
 
@@ -249,6 +251,26 @@ export type BuildProfileOptions = {
   final?: boolean;
 };
 
+type Shared = { scores: DailyScore[]; boards: Record<LeaderboardCategory, LeaderboardRow[]> };
+
+/** Daily scores and standings are the same for everyone, so they are worked out once. */
+function shareWork(athletes: Athlete[], entries: ActivityEntry[], through: string): Shared {
+  const board = (category: LeaderboardCategory) =>
+    buildLeaderboard({
+      athletes,
+      entries,
+      view: "overall",
+      category,
+      date: through,
+      week: getMonday(through),
+      month: CHALLENGE_MONTH,
+    });
+  return {
+    scores: getDailyScores(entries),
+    boards: { all: board("all"), steps: board("steps"), cardio: board("cardio"), lifts: board("lifts") },
+  };
+}
+
 export function buildProfile({
   athleteId,
   athletes,
@@ -258,9 +280,24 @@ export function buildProfile({
 }: BuildProfileOptions): Profile | null {
   const athlete = athletes.find((item) => item.id === athleteId);
   if (!athlete) return null;
+  return profileFor(athlete, shareWork(athletes, entries, through), through, final);
+}
 
+/** Every athlete's profile in one pass, for recalculating all awards after a result changes. */
+export function buildAllProfiles({
+  athletes,
+  entries,
+  through = DEFAULT_DATE,
+  final = false,
+}: Omit<BuildProfileOptions, "athleteId">): Profile[] {
+  const shared = shareWork(athletes, entries, through);
+  return athletes.map((athlete) => profileFor(athlete, shared, through, final));
+}
+
+function profileFor(athlete: Athlete, shared: Shared, through: string, final: boolean): Profile {
+  const athleteId = athlete.id;
   const scores = new Map<string, { value: number; rank: number; points: number }>();
-  for (const score of getDailyScores(entries)) {
+  for (const score of shared.scores) {
     if (score.athleteId === athleteId) scores.set(`${score.date}|${score.category}`, score);
   }
 
@@ -315,15 +352,7 @@ export function buildProfile({
 
   const positions: Record<LeaderboardCategory, Position | null> = { all: null, steps: null, cardio: null, lifts: null };
   for (const category of ["all", ...CATEGORY_KEYS] as const) {
-    const rows = buildLeaderboard({
-      athletes,
-      entries,
-      view: "overall",
-      category,
-      date: through,
-      week: getMonday(through),
-      month: CHALLENGE_MONTH,
-    });
+    const rows = shared.boards[category];
     const place = rows.findIndex((row) => row.athlete.id === athleteId);
     const row = rows[place];
     if (!row) continue;

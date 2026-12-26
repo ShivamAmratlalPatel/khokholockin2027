@@ -8,6 +8,13 @@
       "when": 1798300665909,
       "tag": "0000_participants_passcodes_activities",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798301921935,
+      "tag": "0001_achievements_admins_audit_public_read",
+      "breakpoints": true
     }
   ]
 }

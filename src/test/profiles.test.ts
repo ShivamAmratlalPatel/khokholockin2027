@@ -135,3 +135,14 @@ describe("profile", () => {
     }
   });
 });
+
+describe("all profiles at once", () => {
+  it("matches the single-athlete result for everyone", async () => {
+    const { buildAllProfiles } = await import("@/lib/profiles");
+    const all = buildAllProfiles({ athletes, entries, through: "2027-01-04" });
+    expect(all).toHaveLength(2);
+    for (const profile of all) {
+      expect(profile).toEqual(buildProfile({ athleteId: profile.athlete.id, athletes, entries, through: "2027-01-04" }));
+    }
+  });
+});
