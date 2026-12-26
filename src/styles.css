@@ -81,6 +81,7 @@
   --color-cardio: var(--cardio);
   --color-lifts: var(--lifts);
   --color-success: var(--success);
+  --color-club-secondary: var(--club-secondary);
   --font-sans: "Antonio", "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Madrid 23", "Barlow Condensed", "Antonio", ui-sans-serif, system-ui, sans-serif;
   --shadow-glow: none;
@@ -100,6 +101,7 @@
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --primary: oklch(0.4263924 0.1634251 283.4536);
+  --club-secondary: var(--primary);
   --primary-foreground: var(--foreground);
   --brand-light-purple: oklch(0.5655826 0.1399553 291.1501);
   --primary-glow: oklch(0.72 0.095 291.1501);
@@ -133,6 +135,27 @@
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+}
+
+/* Leicestershire: #152e50 / #27c6d9 / #ee2672 / #ffffff. */
+:root[data-club-theme="leicestershire"] {
+  --background: oklch(0.30053827 0.06930787 256.68374);
+  --foreground: oklch(1 0 0);
+  --card: color-mix(in oklch, var(--background) 94%, white);
+  --surface: color-mix(in oklch, var(--background) 88%, white);
+  --primary: oklch(0.75850216 0.12374435 207.65909);
+  --primary-foreground: var(--background);
+  --primary-glow: var(--primary);
+  --brand-light-purple: var(--primary);
+  --club-secondary: oklch(0.62250249 0.23164977 5.76796);
+  --secondary: color-mix(in oklch, var(--background) 82%, var(--club-secondary));
+  --muted: color-mix(in oklch, var(--background) 90%, white);
+  --muted-foreground: color-mix(in oklch, white 75%, var(--background));
+  --accent: color-mix(in oklch, var(--background) 75%, var(--club-secondary));
+  --gold: var(--primary);
+  --steps: var(--primary);
+  --cardio: color-mix(in oklch, var(--club-secondary) 55%, white);
+  --lifts: var(--foreground);
 }
 
 @layer base {

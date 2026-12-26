@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Home, PlusCircle, Trophy, Users } from "lucide-react";
 import { ClubLogos } from "@/components/club-logos";
 
@@ -10,6 +11,12 @@ const NAV = [
 ] as const;
 
 export function SiteHeader() {
+  const [clubTheme, setClubTheme] = useState<"manchester" | "leicestershire">("manchester");
+
+  useEffect(() => {
+    document.documentElement.dataset["clubTheme"] = clubTheme;
+  }, [clubTheme]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto flex h-20 max-w-6xl items-center gap-3 px-4 lg:px-6">
@@ -25,7 +32,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
           {NAV.filter((item) => item.to !== "/log").map((item) => (
             <Link
               key={item.to}
@@ -45,6 +52,24 @@ export function SiteHeader() {
             Log activity
           </Link>
         </nav>
+        <div role="group" aria-label="Club colour scheme" className="ml-auto flex shrink-0 border border-border lg:ml-2">
+          {([
+            { value: "manchester", label: "Manchester", short: "MCR" },
+            { value: "leicestershire", label: "Leicestershire", short: "LEI" },
+          ] as const).map((club) => (
+            <button
+              key={club.value}
+              type="button"
+              aria-label={`${club.label} colours`}
+              aria-pressed={clubTheme === club.value}
+              title={`${club.label} colours`}
+              onClick={() => setClubTheme(club.value)}
+              className={`min-h-11 min-w-11 border-b-2 px-2 text-xs font-bold tracking-wider transition-colors ${clubTheme === club.value ? "border-club-secondary bg-gold text-gold-foreground" : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+            >
+              {club.short}
+            </button>
+          ))}
+        </div>
       </div>
     </header>
   );
@@ -54,7 +79,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {NAV.map((item) => (
