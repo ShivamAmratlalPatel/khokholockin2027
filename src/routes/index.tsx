@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { Announcements, announcementsQuery } from "@/components/announcements";
 import { ClubLogos } from "@/components/club-logos";
 import { Countdown } from "@/components/countdown";
 import { POINTS_SCALE } from "@/lib/challenge";
@@ -45,8 +46,30 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(announcementsQuery),
   component: Index,
+  errorComponent: HomeError,
+  notFoundComponent: () => <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground">This page doesn't exist.</p>,
 });
+
+function HomeError({ reset }: ErrorComponentProps) {
+  const router = useRouter();
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10 text-sm">
+      <p className="text-destructive">The home page didn't load.</p>
+      <button
+        type="button"
+        className="mt-2 font-bold text-primary-glow underline"
+        onClick={() => {
+          void router.invalidate();
+          reset();
+        }}
+      >
+        Try again
+      </button>
+    </main>
+  );
+}
 
 const CATEGORY: Record<CategoryKey, { icon: LucideIcon; text: string; tint: string; bar: string; ring: string }> = {
   steps: { icon: Footprints, text: "text-steps", tint: "bg-steps/15", bar: "bg-steps", ring: "border-steps/30" },
@@ -68,6 +91,7 @@ function Index() {
   return (
     <main className="mx-auto max-w-6xl space-y-8 px-4 py-5 lg:space-y-10 lg:px-6 lg:py-8">
       <Hero />
+      <Announcements />
       <QuickActions />
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-6">
         <div className="space-y-8 lg:col-span-8 lg:space-y-10">

@@ -9,7 +9,7 @@ const PAGE = 1000;
 type PageResult<T> = { data: T[] | null; error: unknown };
 
 /** The Data API caps each response, so read page by page until a short page. */
-async function readAll<T>(page: (from: number, to: number) => PromiseLike<PageResult<T>>): Promise<T[]> {
+export async function readAll<T>(page: (from: number, to: number) => PromiseLike<PageResult<T>>): Promise<T[]> {
   const rows: T[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await page(from, from + PAGE - 1);

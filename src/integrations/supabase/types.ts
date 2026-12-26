@@ -121,6 +121,34 @@ export type Database = {
         }
         Relationships: []
       }
+      announcements: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          published: boolean
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          published?: boolean
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          published?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -288,6 +316,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_statistics: { Args: Record<PropertyKey, never>; Returns: Json }
       return_sign_in_attempt: { Args: { _key: string }; Returns: undefined }
       take_sign_in_attempt: {
         Args: { _key: string; _limit: number; _window: string }

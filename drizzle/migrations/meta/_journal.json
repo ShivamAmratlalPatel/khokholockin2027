@@ -22,6 +22,13 @@
       "when": 1798302197258,
       "tag": "0002_tighten_achievement_table_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798302533774,
+      "tag": "0003_announcements_and_admin_statistics",
+      "breakpoints": true
     }
   ]
 }
