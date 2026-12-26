@@ -11,7 +11,10 @@ import { ResultsTab } from "@/components/admin/results-tab";
 import { card, smallButton } from "@/components/admin/shared";
 import { AdminSignIn } from "@/components/admin/sign-in";
 import { StatsTab } from "@/components/admin/stats-tab";
+import { StoryTab } from "@/components/admin/story-tab";
 import { adminSignOutFn, getAdminFn } from "@/lib/admin.functions";
+import { defaultLogDate } from "@/lib/activity-log";
+import { normaliseDate } from "@/lib/leaderboards";
 import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({
@@ -42,6 +45,7 @@ const TABS = [
   { key: "people", label: "Participants" },
   { key: "results", label: "Results" },
   { key: "news", label: "Announcements" },
+  { key: "stories", label: "Stories" },
   { key: "export", label: "Export" },
   { key: "audit", label: "Audit log" },
 ] as const;
@@ -135,6 +139,12 @@ function Dashboard({ username }: { username: string }) {
         />
       ) : null}
       {tab === "news" ? <AnnouncementsTab /> : null}
+      {tab === "stories" ? (
+        <StoryTab
+          date={search.date ? normaliseDate(search.date) : defaultLogDate(new Date())}
+          onDate={(date) => navigate({ to: ".", search: { tab: "stories", date } })}
+        />
+      ) : null}
       {tab === "export" ? <ExportTab /> : null}
       {tab === "audit" ? <AuditTab page={page} onPage={(next) => navigate({ to: ".", search: { tab: "audit", page: next > 1 ? next : undefined } })} /> : null}
     </div>

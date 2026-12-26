@@ -16,6 +16,7 @@ import {
 import { adminAnnouncements, adminDeleteAnnouncement, adminSaveAnnouncement } from "./admin-announcements.server";
 import { adminCorrectResult, adminDeleteResult, adminExport, adminResults, adminStatistics } from "./admin-results.server";
 import { adminSignIn, adminSignOut, getAdmin } from "./admin-session.server";
+import { adminStory } from "./admin-story.server";
 import {
   adminAddParticipant,
   adminAuditLog,
@@ -26,6 +27,7 @@ import {
   adminSetActive,
   adminSetApproved,
 } from "./admin.server";
+import { storyQuerySchema } from "./story";
 
 // Every action below checks the administrator session on the server (asAdmin); the page is not the guard.
 export const getAdminFn = createServerFn({ method: "GET" }).handler(async () => getAdmin());
@@ -93,3 +95,7 @@ export const adminDeleteAnnouncementFn = createServerFn({ method: "POST" })
 export const adminAuditLogFn = createServerFn({ method: "GET" })
   .inputValidator((data) => auditQuerySchema.parse(data))
   .handler(async ({ data }) => adminAuditLog(data.page));
+
+export const adminStoryFn = createServerFn({ method: "GET" })
+  .inputValidator((data) => storyQuerySchema.parse(data))
+  .handler(async ({ data }) => adminStory(data.date));
