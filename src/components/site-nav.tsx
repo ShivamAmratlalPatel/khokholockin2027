@@ -84,6 +84,9 @@ export function SiteFooter() {
           A joint challenge by Manchester Kho Kho Club and Leicestershire Kho Kho Club.
           <span className="block">1 – 31 January 2027</span>
         </p>
+        <Link to="/admin" className="text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:ml-auto">
+          Organiser sign-in
+        </Link>
       </div>
     </footer>
   );

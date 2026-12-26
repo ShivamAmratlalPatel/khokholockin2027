@@ -15,6 +15,13 @@
       "when": 1798301921935,
       "tag": "0001_achievements_admins_audit_public_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798302197258,
+      "tag": "0002_tighten_achievement_table_privileges",
+      "breakpoints": true
     }
   ]
 }

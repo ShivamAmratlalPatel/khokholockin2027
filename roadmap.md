@@ -1,11 +1,11 @@
 # KHO KHO LOCK IN 2027 — roadmap
 
-Now: Lovable Cloud is on. The Log activity form is live: pick name, passcode sign-in (one-time passcode must be replaced at first sign-in), pick a January day, save or update one entry per day in the database. Home, leaderboards, athlete list and profiles still show deterministic sample data, and the profile edit form still changes the browser copy only.
+Now: the database is complete (participants with approval, daily results, achievements, awarded achievements, admin users, audit logs, sign-in attempts) with row level security everywhere, public read of approved participants / results / badges only, and no direct writes. Log activity saves results and recalculates stored awards. The organiser area (/admin) has separate administrator sign-in, add participant, approve / remove approval, reset passcode, recalculate badges and the audit log. Home, leaderboards, athlete list and profiles still show sample data; the profile edit form still changes the browser copy only.
 
 Next:
-- [ ] Switch leaderboards, profiles and home to saved entries; point the profile edit buttons at the saved-entry form
-- [ ] Replace the 38 sample participants with the real list (waiting on the user), then issue fresh one-time passcodes
-- [ ] Admin dashboard: reset a passcode, add/remove people, corrections
+- [ ] Switch leaderboards, profiles and home to saved results (public read rules are ready); point the profile edit buttons at the saved-entry form
+- [ ] Replace the 38 sample participants with the real list (user said to keep sample names for now)
+- [ ] Organiser area: correct or delete a result, change the admin password, add further administrators, export
 
 - [ ] Stage 1 — Foundation: web app scaffold, design system (navy / purple / gold), Lovable Cloud, schema + migrations, server-only data access
 - [ ] Stage 2 — Sign-in (participant sign-in, attempt limits and sessions built; admin password and participant management pending): admin password (>= 12 chars, from secret), participant passcodes (>= 8 chars, scrypt), attempt limits, sessions, admin participant management

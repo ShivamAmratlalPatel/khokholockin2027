@@ -34,3 +34,5 @@ use the editor.
 - Dashboard sample content lives in src/lib/placeholder-data.ts; challenge dates and the points scale live in src/lib/challenge.ts. Why: one place to swap for live data and one source for the rules.
 - Profile, badge and entry-validation logic lives in src/lib/profiles.ts; pages read entries through src/lib/activity-store.ts. Why: one swap point when entries move from sample data to saved data.
 - Participants sign in with an app-built passcode, not Cloud auth accounts: every table is closed to the public key and reached only through src/lib/*.server.ts with the service-role client after the session check. Why: the database cannot tell these people apart, so no policy can protect their rows.
+- New tables start with `revoke all ... from anon, authenticated`, then grant only the readable columns. Why: this database grants every privilege on new public tables to those roles by default.
+- Administrators are rows in admin_users with their own session cookie; every admin server function checks that session and writes to audit_logs. Why: participant sessions must never reach admin actions.

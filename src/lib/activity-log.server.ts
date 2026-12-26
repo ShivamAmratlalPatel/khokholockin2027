@@ -1,4 +1,4 @@
-import { getRequestHeader, useSession as readSession } from "@tanstack/react-start/server";
+import { useSession as readSession } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   SIGNED_OUT,
@@ -12,15 +12,13 @@ import {
   type SaveResult,
   type SignInResult,
 } from "./activity-log";
-import { CHALLENGE_END } from "./challenge";
-import type { ActivityEntry } from "./leaderboards";
+import { loadBadges, syncAchievementsQuietly } from "./achievements.server";
+import { BLOCKED, clearAttempts, takeAttempts } from "./attempts.server";
 import { hashPasscode, verifyPasscode } from "./passcode.server";
-import { buildProfile, type Badge } from "./profiles";
 
 type SessionData = { participantId?: string; version?: number };
 
 const WRONG = "That name and passcode don't match.";
-const BLOCKED = "Too many wrong tries. Wait 15 minutes, then try again.";
 
 function sessionConfig() {
   const password = process.env["SESSION_SECRET"];
@@ -41,6 +39,7 @@ export async function listParticipants(): Promise<LogParticipant[]> {
     .from("participants")
     .select("id, name, club")
     .eq("active", true)
+    .eq("approved", true)
     .order("name");
   if (error) throw new Error("Could not load participants.");
   return data.map((row) => ({ id: row.id, name: row.name, club: toClub(row.club) }));
@@ -54,7 +53,7 @@ async function loadSignedIn(): Promise<SignedIn | null> {
   const { participantId, version } = session.data;
   if (!participantId || typeof version !== "number") return null;
   const [person, secret] = await Promise.all([
-    supabaseAdmin.from("participants").select("id, name, club, active").eq("id", participantId).maybeSingle(),
+    supabaseAdmin.from("participants").select("id, name, club, active, approved").eq("id", participantId).maybeSingle(),
     supabaseAdmin
       .from("participant_secrets")
       .select("passcode_hash, must_change, session_version")
@@ -62,7 +61,7 @@ async function loadSignedIn(): Promise<SignedIn | null> {
       .maybeSingle(),
   ]);
   if (person.error || secret.error) throw new Error("Could not check the session.");
-  if (!person.data?.active || !secret.data || secret.data.session_version !== version) {
+  if (!person.data?.active || !person.data.approved || !secret.data || secret.data.session_version !== version) {
     await session.clear();
     return null;
   }
@@ -79,28 +78,11 @@ export async function getMe(): Promise<LogMe | null> {
   return me ? { participant: me.participant, mustChange: me.mustChange } : null;
 }
 
-/** Takes one attempt from each limit before any passcode is looked at. */
-async function takeAttempts(participantId: string): Promise<string[] | null> {
-  const address = getRequestHeader("cf-connecting-ip") ?? "none";
-  const id = participantId.toLowerCase();
-  const first = `person:${id}:${address}`;
-  const second = `person:${id}`;
-  const a = await supabaseAdmin.rpc("take_sign_in_attempt", { _key: first, _limit: 5, _window: "15 minutes" });
-  if (a.error || a.data !== true) return null;
-  const b = await supabaseAdmin.rpc("take_sign_in_attempt", { _key: second, _limit: 50, _window: "1 hour" });
-  if (b.error || b.data !== true) return null;
-  return [first, second];
-}
-
-async function clearAttempts(keys: string[]) {
-  await supabaseAdmin.from("sign_in_attempts").delete().in("key", keys);
-}
-
 export async function signIn(participantId: string, passcode: string): Promise<SignInResult> {
   const keys = await takeAttempts(participantId);
   if (!keys) return { ok: false, error: BLOCKED };
   const [person, secret] = await Promise.all([
-    supabaseAdmin.from("participants").select("id, active").eq("id", participantId).maybeSingle(),
+    supabaseAdmin.from("participants").select("id, active, approved").eq("id", participantId).maybeSingle(),
     supabaseAdmin
       .from("participant_secrets")
       .select("passcode_hash, must_change, session_version")
@@ -108,7 +90,7 @@ export async function signIn(participantId: string, passcode: string): Promise<S
       .maybeSingle(),
   ]);
   if (person.error || secret.error) throw new Error("Could not check the passcode.");
-  if (!person.data?.active || !secret.data) return { ok: false, error: WRONG };
+  if (!person.data?.active || !person.data.approved || !secret.data) return { ok: false, error: WRONG };
   if (!(await verifyPasscode(passcode, secret.data.passcode_hash))) return { ok: false, error: WRONG };
   await clearAttempts(keys);
   const session = await readSession<SessionData>(sessionConfig());
@@ -179,40 +161,6 @@ export async function getMyEntries(): Promise<EntriesResult> {
   return { ok: true, entries: data.map(toEntry), badges: await loadBadges(me.participant.id) };
 }
 
-/**
- * Badges are never stored: they are worked out from everyone's saved results on each read,
- * so any added, changed or removed result is reflected the next time they are loaded.
- */
-async function loadBadges(participantId: string): Promise<Badge[]> {
-  const athletes = (await listParticipants()).map((person) => ({ id: person.id, name: person.name, club: person.club }));
-  const entries: ActivityEntry[] = [];
-  const page = 1000;
-  for (let from = 0; ; from += page) {
-    const { data, error } = await supabaseAdmin
-      .from("activities")
-      .select("participant_id, activity_date, steps, cardio_minutes, lifting_reps")
-      .order("id")
-      .range(from, from + page - 1);
-    if (error) throw new Error("Could not load results.");
-    for (const row of data) {
-      const base = { athleteId: row.participant_id, date: row.activity_date };
-      if (row.steps > 0) entries.push({ ...base, category: "steps", value: row.steps });
-      if (row.cardio_minutes > 0) entries.push({ ...base, category: "cardio", value: row.cardio_minutes });
-      if (row.lifting_reps > 0) entries.push({ ...base, category: "lifts", value: row.lifting_reps });
-    }
-    if (data.length < page) break;
-  }
-  const now = new Date();
-  const profile = buildProfile({
-    athleteId: participantId,
-    athletes,
-    entries,
-    through: latestLoggableDate(now),
-    final: now.getTime() >= CHALLENGE_END,
-  });
-  return profile?.badges ?? [];
-}
-
 /** One row per person per day: saving a day that already has a row updates that row. */
 export async function saveEntry(input: EntryInput): Promise<SaveResult> {
   const me = await loadReady();
@@ -236,5 +184,7 @@ export async function saveEntry(input: EntryInput): Promise<SaveResult> {
     .select(ENTRY_COLUMNS)
     .single();
   if (error) throw new Error("Could not save the entry.");
+  // Results changed, so everyone's stored awards are recalculated.
+  await syncAchievementsQuietly();
   return { ok: true, entry: toEntry(data) };
 }
