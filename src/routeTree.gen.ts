@@ -10,18 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AthletesRouteImport } from './routes/athletes'
 import { Route as LeaderboardsRouteImport } from './routes/leaderboards'
 import { Route as LogRouteImport } from './routes/log'
+import { Route as AthletesIndexRouteImport } from './routes/athletes.index'
+import { Route as AthletesAthleteIdRouteImport } from './routes/athletes.$athleteId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AthletesRoute = AthletesRouteImport.update({
-  id: '/athletes',
-  path: '/athletes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeaderboardsRoute = LeaderboardsRouteImport.update({
@@ -34,39 +30,60 @@ const LogRoute = LogRouteImport.update({
   path: '/log',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AthletesIndexRoute = AthletesIndexRouteImport.update({
+  id: '/athletes/',
+  path: '/athletes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AthletesAthleteIdRoute = AthletesAthleteIdRouteImport.update({
+  id: '/athletes/$athleteId',
+  path: '/athletes/$athleteId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/athletes': typeof AthletesRoute
   '/leaderboards': typeof LeaderboardsRoute
   '/log': typeof LogRoute
+  '/athletes/$athleteId': typeof AthletesAthleteIdRoute
+  '/athletes/': typeof AthletesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/athletes': typeof AthletesRoute
   '/leaderboards': typeof LeaderboardsRoute
   '/log': typeof LogRoute
+  '/athletes/$athleteId': typeof AthletesAthleteIdRoute
+  '/athletes': typeof AthletesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/athletes': typeof AthletesRoute
   '/leaderboards': typeof LeaderboardsRoute
   '/log': typeof LogRoute
+  '/athletes/$athleteId': typeof AthletesAthleteIdRoute
+  '/athletes/': typeof AthletesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/athletes' | '/leaderboards' | '/log'
+  fullPaths:
+    '/' | '/leaderboards' | '/log' | '/athletes/$athleteId' | '/athletes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/athletes' | '/leaderboards' | '/log'
-  id: '__root__' | '/' | '/athletes' | '/leaderboards' | '/log'
+  to: '/' | '/leaderboards' | '/log' | '/athletes/$athleteId' | '/athletes'
+  id:
+    | '__root__'
+    | '/'
+    | '/leaderboards'
+    | '/log'
+    | '/athletes/$athleteId'
+    | '/athletes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AthletesRoute: typeof AthletesRoute
   LeaderboardsRoute: typeof LeaderboardsRoute
   LogRoute: typeof LogRoute
+  AthletesAthleteIdRoute: typeof AthletesAthleteIdRoute
+  AthletesIndexRoute: typeof AthletesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -76,13 +93,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/athletes': {
-      id: '/athletes'
-      path: '/athletes'
-      fullPath: '/athletes'
-      preLoaderRoute: typeof AthletesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leaderboards': {
@@ -99,14 +109,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/athletes/': {
+      id: '/athletes/'
+      path: '/athletes'
+      fullPath: '/athletes/'
+      preLoaderRoute: typeof AthletesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/athletes/$athleteId': {
+      id: '/athletes/$athleteId'
+      path: '/athletes/$athleteId'
+      fullPath: '/athletes/$athleteId'
+      preLoaderRoute: typeof AthletesAthleteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AthletesRoute: AthletesRoute,
   LeaderboardsRoute: LeaderboardsRoute,
   LogRoute: LogRoute,
+  AthletesAthleteIdRoute: AthletesAthleteIdRoute,
+  AthletesIndexRoute: AthletesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

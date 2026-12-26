@@ -31,3 +31,6 @@ export function getCountdown(now: number): Countdown {
     seconds: remaining % 60,
   };
 }
+
+/** Highest value accepted for one day, per category. Stops typos and impossible entries. */
+export const ENTRY_LIMITS = { steps: 100_000, cardio: 720, lifts: 5_000 } as const;

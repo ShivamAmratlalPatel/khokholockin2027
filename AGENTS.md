@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 - The app is dark-only: palette tokens live in `:root` of src/styles.css with no `.dark` block. Why: the brand is navy/purple/gold in every mode.
 - Dashboard sample content lives in src/lib/placeholder-data.ts; challenge dates and the points scale live in src/lib/challenge.ts. Why: one place to swap for live data and one source for the rules.
+- Profile, badge and entry-validation logic lives in src/lib/profiles.ts; pages read entries through src/lib/activity-store.ts. Why: one swap point when entries move from sample data to saved data.

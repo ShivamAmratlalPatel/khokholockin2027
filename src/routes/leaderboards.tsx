@@ -35,7 +35,9 @@ import {
   type LeaderboardRow,
   type LeaderboardView,
 } from "@/lib/leaderboards";
-import { SAMPLE_ACTIVITIES, SAMPLE_ATHLETES, type CategoryKey, type Club } from "@/lib/placeholder-data";
+import { useActivities } from "@/lib/activity-store";
+import { CLUB_NAME, compact, fmt, initials } from "@/lib/format";
+import { SAMPLE_ATHLETES, type CategoryKey } from "@/lib/placeholder-data";
 
 const TITLE = "Leaderboards — KHO KHO LOCK IN 2027";
 const DESCRIPTION =
@@ -84,16 +86,6 @@ const CATEGORIES: ReadonlyArray<{
   { key: "lifts", label: "Weightlifting", icon: Dumbbell, text: "text-lifts", tint: "bg-lifts/15" },
 ];
 
-const CLUB_NAME: Record<Club, string> = { MCR: "Manchester", LEI: "Leicestershire" };
-const numberFormat = new Intl.NumberFormat("en-GB");
-const fmt = (value: number) => numberFormat.format(value);
-const compact = (value: number) => {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
-  return fmt(value);
-};
-const initials = (name: string) => name.split(" ").map((part) => part.charAt(0)).join("").slice(0, 2);
-
 function LeaderboardsPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -103,9 +95,10 @@ function LeaderboardsPage() {
   const week = normaliseWeek(search.week ?? date);
   const month = normaliseMonth(search.month);
   const currentSearch = { view, category, date, week, month };
+  const entries = useActivities();
   const rows = buildLeaderboard({
     athletes: SAMPLE_ATHLETES,
-    entries: SAMPLE_ACTIVITIES,
+    entries,
     view,
     category,
     date,
@@ -345,7 +338,13 @@ function LeaderboardItem({ row, category }: { row: LeaderboardRow; category: Lea
           </span>
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 truncate font-bold">
-              <span className="truncate">{row.athlete.name}</span>
+              <Link
+                to="/athletes/$athleteId"
+                params={{ athleteId: row.athlete.id }}
+                className="truncate underline-offset-4 hover:underline"
+              >
+                {row.athlete.name}
+              </Link>
               {first ? <Crown className="size-4 shrink-0 text-gold" aria-label="Leader" /> : null}
             </p>
             <p className="truncate text-xs text-muted-foreground">{CLUB_NAME[row.athlete.club]}</p>
