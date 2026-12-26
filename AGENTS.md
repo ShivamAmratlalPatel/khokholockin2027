@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- The app is dark-only: palette tokens live in `:root` of src/styles.css with no `.dark` block. Why: the brand is navy/purple/gold in every mode.
+- Dashboard sample content lives in src/lib/placeholder-data.ts; challenge dates and the points scale live in src/lib/challenge.ts. Why: one place to swap for live data and one source for the rules.

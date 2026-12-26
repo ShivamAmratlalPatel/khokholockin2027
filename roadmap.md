@@ -1,6 +1,6 @@
 # KHO KHO LOCK IN 2027 — roadmap
 
-Waiting on: user approval of the plan before Stage 1 starts.
+Now: home dashboard, navigation, layout and visual design with sample data (user asked for this first). Leaderboards, Log activity and Athletes pages are placeholders.
 
 - [ ] Stage 1 — Foundation: web app scaffold, design system (navy / purple / gold), Lovable Cloud, schema + migrations, server-only data access
 - [ ] Stage 2 — Sign-in: admin password (>= 12 chars, from secret), participant passcodes (>= 8 chars, scrypt), attempt limits, sessions, admin participant management
