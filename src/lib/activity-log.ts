@@ -1,0 +1,58 @@
+import { z } from "zod";
+import { ENTRY_LIMITS } from "./challenge";
+import { MAX_DATE, MIN_DATE, getLondonDateKey, isDateKey } from "./leaderboards";
+import type { Club } from "./placeholder-data";
+
+export const PASSCODE_MIN = 8;
+export const PASSCODE_MAX = 128;
+
+export type LogParticipant = { id: string; name: string; club: Club };
+export type LogMe = { participant: LogParticipant; mustChange: boolean };
+export type LogEntry = { date: string; steps: number; cardio: number; lifts: number; updatedAt: string };
+
+export type SignInResult = { ok: true; mustChange: boolean } | { ok: false; error: string };
+export type ChangeResult = { ok: true } | { ok: false; error: string };
+export type EntriesResult = { ok: true; entries: LogEntry[] } | { ok: false; error: string };
+export type SaveResult = { ok: true; entry: LogEntry } | { ok: false; error: string };
+
+export const SIGNED_OUT = "Please sign in again.";
+
+/**
+ * Latest London day that can be logged. Once the challenge is running, days that
+ * have not happened yet are closed. Before it starts, every January day is open
+ * so the form can be tried out.
+ */
+export function latestLoggableDate(now: Date): string {
+  const today = getLondonDateKey(now);
+  if (today < MIN_DATE || today > MAX_DATE) return MAX_DATE;
+  return today;
+}
+
+export function defaultLogDate(now: Date): string {
+  const today = getLondonDateKey(now);
+  if (today < MIN_DATE) return MIN_DATE;
+  if (today > MAX_DATE) return MAX_DATE;
+  return today;
+}
+
+const dateSchema = z
+  .string()
+  .refine((value) => isDateKey(value) && value >= MIN_DATE && value <= MAX_DATE, "Pick a day in January 2027.");
+
+export const entryInputSchema = z.object({
+  date: dateSchema,
+  steps: z.number().int().min(0).max(ENTRY_LIMITS.steps),
+  cardio: z.number().int().min(0).max(ENTRY_LIMITS.cardio),
+  lifts: z.number().int().min(0).max(ENTRY_LIMITS.lifts),
+});
+export type EntryInput = z.infer<typeof entryInputSchema>;
+
+export const signInSchema = z.object({
+  participantId: z.string().uuid(),
+  passcode: z.string().min(1).max(PASSCODE_MAX),
+});
+
+export const changePasscodeSchema = z.object({
+  current: z.string().min(1).max(PASSCODE_MAX),
+  next: z.string().min(PASSCODE_MIN).max(PASSCODE_MAX),
+});

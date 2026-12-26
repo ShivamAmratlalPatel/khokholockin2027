@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlusCircle } from "lucide-react";
-import { ComingSoon } from "@/components/coming-soon";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { EntryForm } from "@/components/log/entry-form";
+import { ChangePasscodePanel, SignInPanel } from "@/components/log/sign-in-panel";
+import { getMeFn } from "@/lib/activity-log.functions";
 
 const TITLE = "Log activity — KHO KHO LOCK IN 2027";
 const DESCRIPTION = "Pick your name, enter your passcode and record your steps, cardio minutes and weightlifting reps for any day in January.";
@@ -16,9 +19,43 @@ export const Route = createFileRoute("/log")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: Page,
+  component: LogPage,
 });
 
-function Page() {
-  return <ComingSoon icon={PlusCircle} title="Log activity" text={DESCRIPTION} />;
+function LogPage() {
+  const loadMe = useServerFn(getMeFn);
+  const me = useQuery({ queryKey: ["log", "me"], queryFn: () => loadMe() });
+
+  return (
+    <main className="mx-auto max-w-xl px-4 py-5 sm:py-8">
+      <header>
+        <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary-glow">Your daily numbers</p>
+        <h1 className="mt-1 font-display text-5xl font-extrabold uppercase italic leading-none sm:text-6xl">
+          Log activity<span className="text-gold">.</span>
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Steps, cardio minutes and weightlifting reps for any day in January. One entry per day: saving again updates it.
+        </p>
+      </header>
+
+      <div className="mt-6">
+        {me.isPending ? (
+          <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">Loading…</p>
+        ) : me.isError ? (
+          <div className="rounded-2xl border border-border bg-card p-5 text-sm">
+            <p className="text-destructive">This page didn't load.</p>
+            <button type="button" onClick={() => me.refetch()} className="mt-2 font-bold text-primary-glow underline">
+              Try again
+            </button>
+          </div>
+        ) : !me.data ? (
+          <SignInPanel />
+        ) : me.data.mustChange ? (
+          <ChangePasscodePanel name={me.data.participant.name} />
+        ) : (
+          <EntryForm participant={me.data.participant} />
+        )}
+      </div>
+    </main>
+  );
 }

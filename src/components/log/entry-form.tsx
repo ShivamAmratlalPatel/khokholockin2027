@@ -1,0 +1,294 @@
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { CheckCircle2, ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import { CATEGORY_META } from "@/components/category-meta";
+import { defaultLogDate, latestLoggableDate, type LogEntry, type LogParticipant } from "@/lib/activity-log";
+import { getMyEntriesFn, saveEntryFn, signOutFn } from "@/lib/activity-log.functions";
+import { ENTRY_LIMITS } from "@/lib/challenge";
+import { CLUB_NAME, dayLabel, fmt, initials } from "@/lib/format";
+import { LONDON_TIME_ZONE, MIN_DATE, addDays } from "@/lib/leaderboards";
+import type { CategoryKey } from "@/lib/placeholder-data";
+import { CATEGORY_KEYS, dayKey, parseEntryValue } from "@/lib/profiles";
+import { cn } from "@/lib/utils";
+
+const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
+const DAYS = Array.from({ length: 31 }, (_, index) => dayKey(index + 1));
+// Monday-first grid: Sunday (0) sits in the last column.
+const OFFSET = (new Date(`${MIN_DATE}T12:00:00Z`).getUTCDay() + 6) % 7;
+
+const savedAt = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: LONDON_TIME_ZONE,
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+
+export function EntryForm({ participant }: { participant: LogParticipant }) {
+  const queryClient = useQueryClient();
+  const loadEntries = useServerFn(getMyEntriesFn);
+  const signOut = useServerFn(signOutFn);
+  const [now] = useState(() => new Date());
+  const latest = latestLoggableDate(now);
+  const [date, setDate] = useState(() => defaultLogDate(now));
+  const [savedFor, setSavedFor] = useState<string | null>(null);
+  const entries = useQuery({ queryKey: ["log", "entries"], queryFn: () => loadEntries() });
+
+  const signOutMutation = useMutation({
+    mutationFn: () => signOut(),
+    onSettled: async () => {
+      queryClient.removeQueries({ queryKey: ["log", "entries"] });
+      await queryClient.invalidateQueries({ queryKey: ["log", "me"] });
+    },
+  });
+
+  const signedOut = entries.data && !entries.data.ok;
+  const saved = entries.data?.ok ? entries.data.entries : [];
+  const byDate = new Map(saved.map((entry) => [entry.date, entry]));
+  const entry = byDate.get(date);
+
+  return (
+    <div className="space-y-4">
+      <section aria-label="Signed in" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:p-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-gradient font-display text-xl font-bold text-primary-foreground" aria-hidden>
+          {initials(participant.name)}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-bold">{participant.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{CLUB_NAME[participant.club]} · signed in</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => signOutMutation.mutate()}
+          disabled={signOutMutation.isPending}
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-bold hover:bg-accent"
+        >
+          <LogOut className="size-4" aria-hidden />
+          Sign out
+        </button>
+      </section>
+
+      <section aria-labelledby="day-heading" className="rounded-2xl border border-border bg-card p-3 shadow-card sm:p-5">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDate(addDays(date, -1))}
+            disabled={date <= MIN_DATE}
+            aria-label="Previous day"
+            className="flex size-11 items-center justify-center rounded-full border border-border hover:bg-accent disabled:opacity-40"
+          >
+            <ChevronLeft className="size-5" aria-hidden />
+          </button>
+          <div className="min-w-0 text-center">
+            <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-primary-glow">Day</p>
+            <h2 id="day-heading" data-testid="selected-day" className="truncate font-display text-3xl font-extrabold uppercase italic leading-none">
+              {dayLabel(date)}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDate(addDays(date, 1))}
+            disabled={date >= latest}
+            aria-label="Next day"
+            className="flex size-11 items-center justify-center rounded-full border border-border hover:bg-accent disabled:opacity-40"
+          >
+            <ChevronRight className="size-5" aria-hidden />
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[0.6rem] font-bold uppercase text-muted-foreground" aria-hidden>
+          {WEEKDAYS.map((name, index) => (
+            <span key={`${name}-${index}`}>{name}</span>
+          ))}
+        </div>
+        <div className="mt-1 grid grid-cols-7 gap-1">
+          {Array.from({ length: OFFSET }, (_, index) => (
+            <span key={`blank-${index}`} aria-hidden />
+          ))}
+          {DAYS.map((day, index) => {
+            const has = byDate.has(day);
+            const closed = day > latest;
+            return (
+              <button
+                key={day}
+                type="button"
+                disabled={closed}
+                onClick={() => setDate(day)}
+                aria-pressed={day === date}
+                aria-label={`${dayLabel(day)}${has ? ", entry saved" : closed ? ", not open yet" : ", no entry"}`}
+                className={cn(
+                  "relative flex h-11 items-center justify-center rounded-lg border font-display text-lg font-extrabold transition-colors",
+                  closed && "border-transparent text-muted-foreground/40",
+                  !closed && !has && "border-dashed border-border text-muted-foreground hover:border-primary-glow/60",
+                  has && "border-transparent bg-accent text-foreground",
+                  day === date && "border-solid border-gold bg-gold/15 text-gold",
+                )}
+              >
+                {index + 1}
+                {has ? <span className="absolute bottom-1 size-1 rounded-full bg-success" aria-hidden /> : null}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {now.getTime() < Date.parse(`${MIN_DATE}T00:00:00Z`)
+            ? "The challenge starts on 1 January. Until then every January day is open so you can try the form."
+            : "Green dots are days you've saved. Days that haven't happened yet are closed."}
+        </p>
+      </section>
+
+      {entries.isPending ? (
+        <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">Loading your entries…</p>
+      ) : entries.isError || signedOut ? (
+        <div className="rounded-2xl border border-border bg-card p-5 text-sm">
+          <p className="text-destructive">{signedOut ? "You've been signed out. Sign in again to carry on." : "Your entries didn't load."}</p>
+          <button
+            type="button"
+            onClick={() => (signedOut ? queryClient.invalidateQueries({ queryKey: ["log"] }) : entries.refetch())}
+            className="mt-2 font-bold text-primary-glow underline"
+          >
+            {signedOut ? "Sign in" : "Try again"}
+          </button>
+        </div>
+      ) : (
+        <DayFields
+          key={`${date}:${entry?.updatedAt ?? "new"}`}
+          date={date}
+          entry={entry}
+          saved={savedFor === date}
+          onSavedChange={(saved) => setSavedFor(saved ? date : null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function DayFields({
+  date,
+  entry,
+  saved,
+  onSavedChange,
+}: {
+  date: string;
+  entry: LogEntry | undefined;
+  saved: boolean;
+  onSavedChange: (saved: boolean) => void;
+}) {
+  const queryClient = useQueryClient();
+  const saveEntry = useServerFn(saveEntryFn);
+  const [text, setText] = useState<Record<CategoryKey, string>>({
+    steps: entry ? String(entry.steps) : "",
+    cardio: entry ? String(entry.cardio) : "",
+    lifts: entry ? String(entry.lifts) : "",
+  });
+  const [errors, setErrors] = useState<Partial<Record<CategoryKey, string>>>({});
+  const [failure, setFailure] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: (input: { date: string; steps: number; cardio: number; lifts: number }) => saveEntry({ data: input }),
+    onSuccess: async (result) => {
+      if (!result.ok) {
+        setFailure(result.error);
+        await queryClient.invalidateQueries({ queryKey: ["log", "me"] });
+        return;
+      }
+      onSavedChange(true);
+      await queryClient.invalidateQueries({ queryKey: ["log", "entries"] });
+    },
+    onError: () => setFailure("The entry didn't save. Check your connection and try again."),
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const values: Record<CategoryKey, number> = { steps: 0, cardio: 0, lifts: 0 };
+    const found: Partial<Record<CategoryKey, string>> = {};
+    for (const key of CATEGORY_KEYS) {
+      const parsed = parseEntryValue(key, text[key]);
+      if (parsed.ok) values[key] = parsed.value;
+      else found[key] = parsed.error;
+    }
+    setErrors(found);
+    setFailure(null);
+    onSavedChange(false);
+    if (Object.keys(found).length > 0) return;
+    mutation.mutate({ date, ...values });
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
+      <p
+        data-testid="entry-status"
+        className={cn(
+          "rounded-lg border px-3 py-2 text-xs font-semibold",
+          entry ? "border-success/40 bg-success/10 text-success" : "border-border bg-background/40 text-muted-foreground",
+        )}
+      >
+        {entry
+          ? `Your saved entry is loaded · last saved ${savedAt(entry.updatedAt)}. Saving changes it.`
+          : "Nothing saved for this day yet."}
+      </p>
+
+      <div className="mt-4 space-y-4">
+        {CATEGORY_KEYS.map((key) => {
+          const meta = CATEGORY_META[key];
+          const Icon = meta.icon;
+          const error = errors[key];
+          const id = `log-${key}`;
+          return (
+            <div key={key}>
+              <label htmlFor={id} className="flex items-center gap-2 text-sm font-bold">
+                <span className={cn("flex size-7 items-center justify-center rounded-lg", meta.tint, meta.text)} aria-hidden>
+                  <Icon className="size-4" />
+                </span>
+                {meta.field}
+              </label>
+              <input
+                id={id}
+                type="text"
+                inputMode="numeric"
+                enterKeyHint="done"
+                autoComplete="off"
+                placeholder="0"
+                maxLength={9}
+                value={text[key]}
+                onChange={(event) => {
+                  setText((current) => ({ ...current, [key]: event.target.value }));
+                  if (saved) onSavedChange(false);
+                }}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={`${id}-hint`}
+                className={cn(
+                  "mt-2 h-14 w-full rounded-lg border bg-background/70 px-3 font-display text-3xl font-bold tabular-nums text-foreground outline-hidden focus:ring-2 focus:ring-ring",
+                  error ? "border-destructive" : "border-input",
+                )}
+              />
+              <p id={`${id}-hint`} className={cn("mt-1 text-xs", error ? "font-semibold text-destructive" : "text-muted-foreground")}>
+                {error ?? `Whole day total, up to ${fmt(ENTRY_LIMITS[key])} ${meta.unit}`}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      {failure ? <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{failure}</p> : null}
+      <div role="status" aria-live="polite">
+        {saved && !failure ? (
+          <p className="mt-4 flex items-center gap-2 text-sm font-bold text-success">
+            <CheckCircle2 className="size-4 shrink-0" aria-hidden />
+            Saved for {dayLabel(date)}.
+          </p>
+        ) : null}
+      </div>
+
+      <button
+        type="submit"
+        disabled={mutation.isPending}
+        className="mt-5 h-14 w-full rounded-full bg-gold-gradient px-6 text-base font-bold text-gold-foreground shadow-gold disabled:opacity-60"
+      >
+        {mutation.isPending ? "Saving…" : entry ? "Update entry" : "Save entry"}
+      </button>
+    </form>
+  );
+}

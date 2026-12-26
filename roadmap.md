@@ -1,10 +1,15 @@
 # KHO KHO LOCK IN 2027 — roadmap
 
-Now: home dashboard, leaderboards, the athlete list and athlete profiles are built with deterministic sample data. Profiles show totals, charts, calendar, position, automatic badges, history and an edit-entry form whose changes live only in the browser until Cloud storage and sign-in exist. Log activity page remains a placeholder.
+Now: Lovable Cloud is on. The Log activity form is live: pick name, passcode sign-in (one-time passcode must be replaced at first sign-in), pick a January day, save or update one entry per day in the database. Home, leaderboards, athlete list and profiles still show deterministic sample data, and the profile edit form still changes the browser copy only.
+
+Next:
+- [ ] Switch leaderboards, profiles and home to saved entries; point the profile edit buttons at the saved-entry form
+- [ ] Replace the 38 sample participants with the real list (waiting on the user), then issue fresh one-time passcodes
+- [ ] Admin dashboard: reset a passcode, add/remove people, corrections
 
 - [ ] Stage 1 — Foundation: web app scaffold, design system (navy / purple / gold), Lovable Cloud, schema + migrations, server-only data access
-- [ ] Stage 2 — Sign-in: admin password (>= 12 chars, from secret), participant passcodes (>= 8 chars, scrypt), attempt limits, sessions, admin participant management
-- [ ] Stage 3 — Activity (edit form + validation built on profiles, not stored; saving, own-entries-only and audit log pending Cloud + sign-in): daily submission + editing for any January 2027 day, validation, audit log
+- [ ] Stage 2 — Sign-in (participant sign-in, attempt limits and sessions built; admin password and participant management pending): admin password (>= 12 chars, from secret), participant passcodes (>= 8 chars, scrypt), attempt limits, sessions, admin participant management
+- [ ] Stage 3 — Activity (saved form on /log built; audit log pending): daily submission + editing for any January 2027 day, validation, audit log
 - [ ] Stage 4 — Scoring + leaderboards (sample-data UI complete; live data pending): daily F1 points per category, shared higher points for ties with skipped next rank, daily/weekly/monthly, category + overall; tests for scoring and tie rules
 - [ ] Stage 5 — Profiles (sample-data UI complete; live data pending): progress charts, activity calendar
 - [ ] Stage 6 — Badges and milestones (automatic; rules built and tested on sample data, live data pending)

@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { changePasscodeSchema, defaultLogDate, entryInputSchema, latestLoggableDate } from "@/lib/activity-log";
+
+describe("which days can be logged", () => {
+  it("closes days that have not happened yet once the challenge is running", () => {
+    expect(latestLoggableDate(new Date("2027-01-12T10:00:00Z"))).toBe("2027-01-12");
+    expect(latestLoggableDate(new Date("2027-01-12T23:59:00Z"))).toBe("2027-01-12");
+    expect(latestLoggableDate(new Date("2027-01-13T00:01:00Z"))).toBe("2027-01-13");
+  });
+
+  it("leaves every January day open before the start and after the end", () => {
+    expect(latestLoggableDate(new Date("2026-12-26T12:00:00Z"))).toBe("2027-01-31");
+    expect(latestLoggableDate(new Date("2027-02-03T12:00:00Z"))).toBe("2027-01-31");
+  });
+
+  it("opens the form on today, kept inside January", () => {
+    expect(defaultLogDate(new Date("2026-12-26T12:00:00Z"))).toBe("2027-01-01");
+    expect(defaultLogDate(new Date("2027-01-20T12:00:00Z"))).toBe("2027-01-20");
+    expect(defaultLogDate(new Date("2027-02-03T12:00:00Z"))).toBe("2027-01-31");
+  });
+});
+
+describe("what the server accepts", () => {
+  const entry = { date: "2027-01-12", steps: 12_000, cardio: 45, lifts: 300 };
+
+  it("accepts a January day within the daily limits", () => {
+    expect(entryInputSchema.safeParse(entry).success).toBe(true);
+    expect(entryInputSchema.safeParse({ ...entry, steps: 0, cardio: 0, lifts: 0 }).success).toBe(true);
+  });
+
+  it("rejects other dates, decimals, negatives and values over the limits", () => {
+    expect(entryInputSchema.safeParse({ ...entry, date: "2027-02-01" }).success).toBe(false);
+    expect(entryInputSchema.safeParse({ ...entry, date: "2027-01-32" }).success).toBe(false);
+    expect(entryInputSchema.safeParse({ ...entry, steps: 100_001 }).success).toBe(false);
+    expect(entryInputSchema.safeParse({ ...entry, cardio: 721 }).success).toBe(false);
+    expect(entryInputSchema.safeParse({ ...entry, lifts: -1 }).success).toBe(false);
+    expect(entryInputSchema.safeParse({ ...entry, lifts: 1.5 }).success).toBe(false);
+  });
+
+  it("needs a new passcode of at least 8 characters", () => {
+    expect(changePasscodeSchema.safeParse({ current: "x", next: "1234567" }).success).toBe(false);
+    expect(changePasscodeSchema.safeParse({ current: "x", next: "12345678" }).success).toBe(true);
+  });
+});
