@@ -231,6 +231,39 @@ export type Database = {
           },
         ]
       }
+      participant_auth_accounts: {
+        Row: {
+          auth_user_id: string
+          created_at: string
+          id: string
+          participant_id: string
+          provider: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          created_at?: string
+          id?: string
+          participant_id: string
+          provider?: string
+        }
+        Update: {
+          auth_user_id?: string
+          created_at?: string
+          id?: string
+          participant_id?: string
+          provider?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "participant_auth_accounts_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       participant_secrets: {
         Row: {
           must_change: boolean

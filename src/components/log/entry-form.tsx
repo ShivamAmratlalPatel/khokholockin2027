@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Award, CheckCircle2, ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import { CATEGORY_META } from "@/components/category-meta";
 import { BadgeGrid } from "@/components/profile/badge-grid";
+import { GoogleConnectPanel } from "./google-auth";
+import { supabase } from "@/integrations/supabase/client";
 import { defaultLogDate, latestLoggableDate, type LogEntry, type LogParticipant } from "@/lib/activity-log";
 import { getMyEntriesFn, saveEntryFn, signOutFn } from "@/lib/activity-log.functions";
 import { ENTRY_LIMITS } from "@/lib/challenge";
@@ -27,7 +29,7 @@ const savedAt = (iso: string) =>
     minute: "2-digit",
   }).format(new Date(iso));
 
-export function EntryForm({ participant }: { participant: LogParticipant }) {
+export function EntryForm({ participant, googleLinked }: { participant: LogParticipant; googleLinked: boolean }) {
   const queryClient = useQueryClient();
   const loadEntries = useServerFn(getMyEntriesFn);
   const signOut = useServerFn(signOutFn);
@@ -40,6 +42,8 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
   const signOutMutation = useMutation({
     mutationFn: () => signOut(),
     onSettled: async () => {
+      // Clear the OAuth session too, or the Google bridge could sign the person straight back in.
+      await supabase.auth.signOut().catch(() => undefined);
       queryClient.removeQueries({ queryKey: ["log", "entries"] });
       await queryClient.invalidateQueries({ queryKey: ["log", "me"] });
     },
@@ -83,6 +87,8 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
           Sign out
         </button>
       </section>
+
+      <GoogleConnectPanel linked={googleLinked} />
 
       <section aria-labelledby="day-heading" className="rounded-sm border border-border bg-card p-3  sm:p-5">
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">

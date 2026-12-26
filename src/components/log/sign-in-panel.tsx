@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronRight, Eye, EyeOff, KeyRound, Search, ShieldCheck } from "lucide-react";
 import { PASSCODE_MIN, type LogParticipant } from "@/lib/activity-log";
+import { GoogleButton } from "./google-auth";
 import { changePasscodeFn, listParticipantsFn, signInFn } from "@/lib/activity-log.functions";
 import { CLUB_NAME, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -96,7 +97,14 @@ export function SignInPanel() {
     const query = search.trim().toLowerCase();
     const matches = (participants.data ?? []).filter((person) => person.name.toLowerCase().includes(query));
     return (
-      <section aria-labelledby="pick-heading" className="rounded-sm border border-border bg-card p-4  sm:p-6">
+      <div className="space-y-4">
+        <section aria-labelledby="google-sign-in-heading" className="rounded-sm border border-border bg-card p-4 sm:p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-glow">Already connected?</p>
+          <h2 id="google-sign-in-heading" className="mt-1 font-display text-2xl font-extrabold uppercase leading-none">Use Google</h2>
+          <p className="mt-2 text-sm text-muted-foreground">If you connected Google after your one-time passcode, you can sign in without choosing your name.</p>
+          <div className="mt-4"><GoogleButton mode="sign-in" /></div>
+        </section>
+        <section aria-labelledby="pick-heading" className="rounded-sm border border-border bg-card p-4  sm:p-6">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-glow">Step 1 of 2</p>
         <h2 id="pick-heading" className="mt-1 font-display text-3xl font-extrabold uppercase leading-none">Who are you?</h2>
         <label className="relative mt-4 block">
@@ -146,7 +154,8 @@ export function SignInPanel() {
             ))}
           </ul>
         )}
-      </section>
+        </section>
+      </div>
     );
   }
 

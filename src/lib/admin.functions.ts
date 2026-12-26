@@ -21,6 +21,7 @@ import { adminWeeklyPost } from "./admin-weekly.server";
 import {
   adminAddParticipant,
   adminAuditLog,
+  adminDisconnectGoogle,
   adminEditParticipant,
   adminParticipants,
   adminRecalculate,
@@ -48,6 +49,10 @@ export const adminParticipantsFn = createServerFn({ method: "GET" }).handler(asy
 export const adminResetPasscodeFn = createServerFn({ method: "POST" })
   .inputValidator((data) => participantIdSchema.parse(data))
   .handler(async ({ data }) => adminResetPasscode(data.participantId));
+
+export const adminDisconnectGoogleFn = createServerFn({ method: "POST" })
+  .inputValidator((data) => participantIdSchema.parse(data))
+  .handler(async ({ data }) => adminDisconnectGoogle(data.participantId));
 
 export const adminSetApprovedFn = createServerFn({ method: "POST" })
   .inputValidator((data) => setApprovedSchema.parse(data))

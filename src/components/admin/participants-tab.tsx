@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { addParticipantSchema, type AdminParticipant } from "@/lib/admin";
 import {
   adminAddParticipantFn,
+  adminDisconnectGoogleFn,
   adminEditParticipantFn,
   adminParticipantsFn,
   adminRecalculateFn,
@@ -23,6 +24,7 @@ export function ParticipantsTab() {
   const loadPeople = useServerFn(adminParticipantsFn);
   const resetPasscode = useServerFn(adminResetPasscodeFn);
   const setApproved = useServerFn(adminSetApprovedFn);
+  const disconnectGoogle = useServerFn(adminDisconnectGoogleFn);
   const setActive = useServerFn(adminSetActiveFn);
   const recalculate = useServerFn(adminRecalculateFn);
   const people = useAdminQuery(["participants"], () => loadPeople());
@@ -38,6 +40,10 @@ export function ParticipantsTab() {
       return null;
     },
   });
+  const disconnect = useAdminAction((participantId: string) => disconnectGoogle({ data: { participantId } }), {
+    setMessage,
+    done: () => "Google disconnected.",
+  });
   const approve = useAdminAction((input: { participantId: string; approved: boolean }) => setApproved({ data: input }), {
     setMessage,
     done: () => "Saved.",
@@ -51,7 +57,7 @@ export function ParticipantsTab() {
     done: (result) => `Badges recalculated: ${result.awarded} awarded, ${result.withdrawn} withdrawn.`,
   });
 
-  const busy = reset.isPending || approve.isPending || activate.isPending;
+  const busy = reset.isPending || approve.isPending || activate.isPending || disconnect.isPending;
   const list = people.data?.participants ?? [];
   const wanted = search.trim().toLowerCase();
   const shown = wanted ? list.filter((person) => person.name.toLowerCase().includes(wanted)) : list;
@@ -88,6 +94,7 @@ export function ParticipantsTab() {
                   busy={busy}
                   onEdit={() => setEditing(person)}
                   onReset={() => reset.mutate(person.id)}
+                  onDisconnect={() => disconnect.mutate(person.id)}
                   onApprove={() => approve.mutate({ participantId: person.id, approved: !person.approved })}
                   onActive={() => activate.mutate({ participantId: person.id, active: !person.active })}
                 />
@@ -120,7 +127,7 @@ export function ParticipantsTab() {
   );
 }
 
-function PersonRow(props: { person: AdminParticipant; busy: boolean; onEdit: () => void; onReset: () => void; onApprove: () => void; onActive: () => void }) {
+function PersonRow(props: { person: AdminParticipant; busy: boolean; onEdit: () => void; onReset: () => void; onDisconnect: () => void; onApprove: () => void; onActive: () => void }) {
   const { person, busy } = props;
   const passcode = person.passcode === "own" ? "Own passcode" : person.passcode === "one-time" ? "One-time passcode" : "No passcode";
   const pill = "rounded-sm px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider";
@@ -130,7 +137,7 @@ function PersonRow(props: { person: AdminParticipant; busy: boolean; onEdit: () 
         <div className="min-w-0">
           <p className="truncate font-bold">{person.name}</p>
           <p className="text-xs text-muted-foreground">
-            {CLUB_NAME[person.club]} · {passcode} · {person.daysLogged} {person.daysLogged === 1 ? "day" : "days"} logged
+            {CLUB_NAME[person.club]} · {passcode} · {person.googleLinked ? "Google connected" : "Google not connected"} · {person.daysLogged} {person.daysLogged === 1 ? "day" : "days"} logged
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row">
@@ -149,6 +156,11 @@ function PersonRow(props: { person: AdminParticipant; busy: boolean; onEdit: () 
           <KeyRound className="size-4" aria-hidden />
           Reset passcode
         </button>
+        {person.googleLinked ? (
+          <button type="button" onClick={props.onDisconnect} disabled={busy} aria-label={`Disconnect Google for ${person.name}`} className={smallButton}>
+            Disconnect Google
+          </button>
+        ) : null}
         <button type="button" onClick={props.onApprove} disabled={busy} aria-label={`${person.approved ? "Remove approval for" : "Approve"} ${person.name}`} className={smallButton}>
           {person.approved ? "Remove approval" : "Approve"}
         </button>

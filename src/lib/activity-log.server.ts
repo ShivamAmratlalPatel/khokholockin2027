@@ -15,6 +15,7 @@ import {
 import { loadBadges, syncAchievementsQuietly } from "./achievements.server";
 import { BLOCKED, clearAttempts, takeAttempts } from "./attempts.server";
 import { hashPasscode, verifyPasscode } from "./passcode.server";
+import { isGoogleUser, type GoogleAuthResult, type GoogleUserLike } from "./google-auth";
 
 type SessionData = { participantId?: string; version?: number };
 
@@ -45,7 +46,7 @@ export async function listParticipants(): Promise<LogParticipant[]> {
   return data.map((row) => ({ id: row.id, name: row.name, club: toClub(row.club) }));
 }
 
-type SignedIn = LogMe & { version: number; passcodeHash: string };
+type SignedIn = Omit<LogMe, "googleLinked"> & { version: number; passcodeHash: string };
 
 /** The person comes from the encrypted session only, and is re-checked against the database every time. */
 async function loadSignedIn(): Promise<SignedIn | null> {
@@ -75,7 +76,15 @@ async function loadSignedIn(): Promise<SignedIn | null> {
 
 export async function getMe(): Promise<LogMe | null> {
   const me = await loadSignedIn();
-  return me ? { participant: me.participant, mustChange: me.mustChange } : null;
+  if (!me) return null;
+  const linked = await supabaseAdmin
+    .from("participant_auth_accounts")
+    .select("id")
+    .eq("participant_id", me.participant.id)
+    .eq("provider", "google")
+    .maybeSingle();
+  if (linked.error) throw new Error("Could not check Google sign-in.");
+  return { participant: me.participant, mustChange: me.mustChange, googleLinked: linked.data !== null };
 }
 
 export async function signIn(participantId: string, passcode: string): Promise<SignInResult> {
@@ -127,6 +136,66 @@ export async function changePasscode(current: string, next: string): Promise<Cha
   const session = await readSession<SessionData>(sessionConfig());
   await session.update({ participantId: me.participant.id, version });
   return { ok: true };
+}
+
+/**
+ * Completes Google OAuth for an existing participant. A Google account alone never
+ * creates a participant or chooses one by email: linking requires the participant
+ * session established by their one-time passcode and personal passcode.
+ */
+export async function completeGoogleAuth(user: GoogleUserLike & { id: string }): Promise<GoogleAuthResult> {
+  if (!isGoogleUser(user)) return { ok: false, error: "Please use Google to continue." };
+
+  const me = await loadSignedIn();
+  const existing = await supabaseAdmin
+    .from("participant_auth_accounts")
+    .select("participant_id")
+    .eq("auth_user_id", user.id)
+    .maybeSingle();
+  if (existing.error) throw new Error("Could not check the Google connection.");
+
+  if (me) {
+    if (me.mustChange) return { ok: false, error: "Choose your own passcode before connecting Google." };
+    if (existing.data && existing.data.participant_id !== me.participant.id) {
+      return { ok: false, error: "That Google account is already connected to another participant." };
+    }
+    const own = await supabaseAdmin
+      .from("participant_auth_accounts")
+      .select("auth_user_id")
+      .eq("participant_id", me.participant.id)
+      .eq("provider", "google")
+      .maybeSingle();
+    if (own.error) throw new Error("Could not check the Google connection.");
+    if (own.data && own.data.auth_user_id !== user.id) {
+      return { ok: false, error: "A different Google account is already connected. Ask an organiser to disconnect it first." };
+    }
+    if (existing.data) return { ok: true, status: "already-connected" };
+    const { error } = await supabaseAdmin.from("participant_auth_accounts").insert({
+      participant_id: me.participant.id,
+      auth_user_id: user.id,
+      provider: "google",
+    });
+    if (error) {
+      if (error.code === "23505") return { ok: false, error: "That Google account is already connected. Please try again." };
+      throw new Error("Could not connect Google.");
+    }
+    return { ok: true, status: "connected" };
+  }
+
+  if (!existing.data) {
+    return { ok: false, error: "This Google account isn't connected yet. Sign in with your one-time passcode first, then connect Google." };
+  }
+  const [person, secret] = await Promise.all([
+    supabaseAdmin.from("participants").select("id, active, approved").eq("id", existing.data.participant_id).maybeSingle(),
+    supabaseAdmin.from("participant_secrets").select("session_version").eq("participant_id", existing.data.participant_id).maybeSingle(),
+  ]);
+  if (person.error || secret.error) throw new Error("Could not check the Google connection.");
+  if (!person.data?.active || !person.data.approved || !secret.data) {
+    return { ok: false, error: "This participant is not currently approved. Please contact an organiser." };
+  }
+  const session = await readSession<SessionData>(sessionConfig());
+  await session.update({ participantId: person.data.id, version: secret.data.session_version });
+  return { ok: true, status: "signed-in" };
 }
 
 export async function signOut(): Promise<void> {

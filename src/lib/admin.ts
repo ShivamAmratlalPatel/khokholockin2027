@@ -15,6 +15,7 @@ export type AdminParticipant = {
   active: boolean;
   /** "none": no passcode yet, "one-time": still on the organiser's passcode, "own": chose their own. */
   passcode: "none" | "one-time" | "own";
+  googleLinked: boolean;
   daysLogged: number;
 };
 export type AuditEntry = {

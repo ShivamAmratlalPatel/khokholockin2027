@@ -8,7 +8,7 @@ export const PASSCODE_MIN = 8;
 export const PASSCODE_MAX = 128;
 
 export type LogParticipant = { id: string; name: string; club: Club };
-export type LogMe = { participant: LogParticipant; mustChange: boolean };
+export type LogMe = { participant: LogParticipant; mustChange: boolean; googleLinked: boolean };
 export type LogEntry = { date: string; steps: number; cardio: number; lifts: number; updatedAt: string };
 
 export type SignInResult = { ok: true; mustChange: boolean } | { ok: false; error: string };

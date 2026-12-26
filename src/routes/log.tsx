@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { EntryForm } from "@/components/log/entry-form";
 import { ChangePasscodePanel, SignInPanel } from "@/components/log/sign-in-panel";
+import { GoogleAuthBridge } from "@/components/log/google-auth";
 import { getMeFn } from "@/lib/activity-log.functions";
 
 const TITLE = "Log activity — KHO KHO LOCK IN 2027";
@@ -38,6 +39,8 @@ function LogPage() {
         </p>
       </header>
 
+      <GoogleAuthBridge />
+
       <div className="mt-6">
         {me.isPending ? (
           <p className="rounded-sm border border-border bg-card p-5 text-sm text-muted-foreground">Loading…</p>
@@ -53,7 +56,7 @@ function LogPage() {
         ) : me.data.mustChange ? (
           <ChangePasscodePanel name={me.data.participant.name} />
         ) : (
-          <EntryForm participant={me.data.participant} />
+          <EntryForm participant={me.data.participant} googleLinked={me.data.googleLinked} />
         )}
       </div>
     </main>

@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { changePasscodeSchema, entryInputSchema, signInSchema } from "./activity-log";
 import {
   changePasscode,
+  completeGoogleAuth,
   getMe,
   getMyEntries,
   listParticipants,
@@ -18,6 +20,14 @@ export const getMeFn = createServerFn({ method: "GET" }).handler(async () => get
 export const signInFn = createServerFn({ method: "POST" })
   .inputValidator((data) => signInSchema.parse(data))
   .handler(async ({ data }) => signIn(data.participantId, data.passcode));
+
+export const completeGoogleAuthFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.auth.getUser();
+    if (error || !data.user) return { ok: false, error: "Google sign-in couldn't be verified. Please try again." } as const;
+    return completeGoogleAuth(data.user);
+  });
 
 export const changePasscodeFn = createServerFn({ method: "POST" })
   .inputValidator((data) => changePasscodeSchema.parse(data))

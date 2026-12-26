@@ -15,12 +15,14 @@ const GONE = "That participant no longer exists.";
 
 export function adminParticipants(): Promise<AdminResult<{ participants: AdminParticipant[] }>> {
   return asAdmin(async () => {
-    const [people, secrets, days] = await Promise.all([
+    const [people, secrets, days, links] = await Promise.all([
       readAll((from, to) => supabaseAdmin.from("participants").select("id, name, club, approved, active").order("name").order("id").range(from, to)),
       readAll((from, to) => supabaseAdmin.from("participant_secrets").select("participant_id, must_change").order("participant_id").range(from, to)),
       readAll((from, to) => supabaseAdmin.from("activities").select("participant_id").order("id").range(from, to)),
+      readAll((from, to) => supabaseAdmin.from("participant_auth_accounts").select("participant_id").eq("provider", "google").order("participant_id").range(from, to)),
     ]);
     const mustChange = new Map(secrets.map((row) => [row.participant_id, row.must_change]));
+    const googleLinked = new Set(links.map((row) => row.participant_id));
     const logged = new Map<string, number>();
     for (const row of days) logged.set(row.participant_id, (logged.get(row.participant_id) ?? 0) + 1);
     return {
@@ -32,6 +34,7 @@ export function adminParticipants(): Promise<AdminResult<{ participants: AdminPa
         approved: row.approved,
         active: row.active,
         passcode: !mustChange.has(row.id) ? "none" : mustChange.get(row.id) ? "one-time" : "own",
+        googleLinked: googleLinked.has(row.id),
         daysLogged: logged.get(row.id) ?? 0,
       })),
     };
@@ -70,6 +73,23 @@ export function adminResetPasscode(participantId: string): Promise<AdminResult<{
     // The passcode itself is never written to the log.
     await audit(admin, "participant.passcode_reset", "participant", person.data.id, { name: person.data.name });
     return { ok: true, name: person.data.name, passcode };
+  });
+}
+
+/** Removes only the Google link; the participant, results and personal passcode remain. */
+export function adminDisconnectGoogle(participantId: string): Promise<AdminResult> {
+  return asAdmin(async (admin) => {
+    const person = await supabaseAdmin.from("participants").select("id, name").eq("id", participantId).maybeSingle();
+    if (person.error) throw new Error("Could not load the participant.");
+    if (!person.data) return { ok: false, error: GONE };
+    const { error } = await supabaseAdmin
+      .from("participant_auth_accounts")
+      .delete()
+      .eq("participant_id", participantId)
+      .eq("provider", "google");
+    if (error) throw new Error("Could not disconnect Google.");
+    await audit(admin, "participant.google_disconnected", "participant", participantId, { name: person.data.name });
+    return { ok: true };
   });
 }
 
