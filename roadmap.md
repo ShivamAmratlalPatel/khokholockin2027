@@ -12,7 +12,7 @@ Next:
 - [ ] Stage 3 — Activity (saved form on /log built; audit log pending): daily submission + editing for any January 2027 day, validation, audit log
 - [ ] Stage 4 — Scoring + leaderboards (sample-data UI complete; live data pending): daily F1 points per category, shared higher points for ties with skipped next rank, daily/weekly/monthly, category + overall; tests for scoring and tie rules
 - [ ] Stage 5 — Profiles (sample-data UI complete; live data pending): progress charts, activity calendar
-- [ ] Stage 6 — Badges and milestones (automatic; rules built and tested on sample data, live data pending)
+- [ ] Stage 6 — Badges and milestones (29 automatic badges in five groups incl. final champions, recalculated on every read; shown on sample profiles and, from saved results, on the Log page; public pages on saved data pending)
 - [ ] Stage 7 — Admin dashboard: corrections, flags, resets, export
 - [ ] Stage 8 — Polish: home dashboard, joint Manchester + Leicestershire club identity and logos, mobile QA, publish
 

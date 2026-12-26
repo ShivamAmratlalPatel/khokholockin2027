@@ -80,4 +80,58 @@ describe("profile", () => {
   it("returns nothing for an unknown athlete", () => {
     expect(buildProfile({ athleteId: "zzz", athletes, entries })).toBeNull();
   });
+
+  it("groups badges into first submission, streaks, daily, cumulative and champions", () => {
+    const groups = new Set(profile?.badges.map((badge) => badge.group));
+    expect([...groups].sort()).toEqual(["champion", "cumulative", "daily", "first", "streak"]);
+  });
+
+  it("awards daily milestones for a single day's total", () => {
+    const one = buildProfile({
+      athleteId: "a",
+      athletes,
+      entries: [
+        steps("a", 1, 10_000),
+        { athleteId: "a", date: "2027-01-01", category: "cardio", value: 60 },
+        { athleteId: "a", date: "2027-01-01", category: "lifts", value: 499 },
+      ],
+      through: "2027-01-01",
+    });
+    const badge = (id: string) => one?.badges.find((item) => item.id === id);
+    expect(badge("steps-10k-day")?.earned).toBe(true);
+    expect(badge("steps-20k-day")?.earned).toBe(false);
+    expect(badge("cardio-60-day")?.earned).toBe(true);
+    expect(badge("lifts-500-day")?.earned).toBe(false);
+    expect(badge("all-rounder")?.earned).toBe(true);
+  });
+
+  it("recalculates when a result is changed or removed", () => {
+    const earned = (list: ActivityEntry[], id: string) =>
+      buildProfile({ athleteId: "a", athletes, entries: list, through: "2027-01-04" })?.badges.find((item) => item.id === id)?.earned;
+    expect(earned(entries, "streak-3")).toBe(true);
+    const removed = applyDayEntry(entries, "a", "2027-01-02", { steps: 0, cardio: 0, lifts: 0 });
+    expect(earned(removed, "streak-3")).toBe(false);
+    expect(earned(entries, "steps-20k-day")).toBe(false);
+    const raised = applyDayEntry(entries, "a", "2027-01-02", { steps: 20_000, cardio: 0, lifts: 0 });
+    expect(earned(raised, "steps-20k-day")).toBe(true);
+  });
+
+  it("holds champion badges back until the challenge has ended", () => {
+    const badge = (final: boolean, athleteId: string, id: string) =>
+      buildProfile({ athleteId, athletes, entries, through: "2027-01-31", final })?.badges.find((item) => item.id === id);
+    expect(badge(false, "a", "champion-overall")).toMatchObject({ earned: false, note: "Currently P1 · decided on 31 Jan" });
+    expect(badge(true, "a", "champion-overall")).toMatchObject({ earned: true, earnedOn: "2027-01-31" });
+    expect(badge(true, "a", "champion-steps")?.earned).toBe(true);
+    expect(badge(true, "a", "champion-cardio")?.earned).toBe(false);
+    expect(badge(true, "b", "champion-overall")).toMatchObject({ earned: false, note: "Finished P2" });
+    expect(badge(true, "b", "podium-overall")?.earned).toBe(true);
+  });
+
+  it("gives the champion badge to everyone sharing first place", () => {
+    const level = [steps("a", 1, 10_000), steps("b", 1, 10_000)];
+    for (const athleteId of ["a", "b"]) {
+      const top = buildProfile({ athleteId, athletes, entries: level, through: "2027-01-31", final: true });
+      expect(top?.badges.find((item) => item.id === "champion-overall")?.earned).toBe(true);
+    }
+  });
 });

@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import { Award, CheckCircle2, ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import { CATEGORY_META } from "@/components/category-meta";
+import { BadgeGrid } from "@/components/profile/badge-grid";
 import { defaultLogDate, latestLoggableDate, type LogEntry, type LogParticipant } from "@/lib/activity-log";
 import { getMyEntriesFn, saveEntryFn, signOutFn } from "@/lib/activity-log.functions";
 import { ENTRY_LIMITS } from "@/lib/challenge";
@@ -48,6 +49,19 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
   const saved = entries.data?.ok ? entries.data.entries : [];
   const byDate = new Map(saved.map((entry) => [entry.date, entry]));
   const entry = byDate.get(date);
+  const badges = entries.data?.ok ? entries.data.badges : [];
+  const earnedKey = badges.filter((badge) => badge.earned).map((badge) => badge.id).join(",");
+  const known = useRef<Set<string> | null>(null);
+  const [unlocked, setUnlocked] = useState<string[]>([]);
+
+  // Compare with the last load: anything newly earned is announced, anything lost just disappears.
+  useEffect(() => {
+    if (!entries.data?.ok) return;
+    const earned = entries.data.badges.filter((badge) => badge.earned);
+    const before = known.current;
+    known.current = new Set(earned.map((badge) => badge.id));
+    if (before) setUnlocked(earned.filter((badge) => !before.has(badge.id)).map((badge) => badge.name));
+  }, [earnedKey, entries.data]);
 
   return (
     <div className="space-y-4">
@@ -161,6 +175,24 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
           onSavedChange={(saved) => setSavedFor(saved ? date : null)}
         />
       )}
+
+      {unlocked.length > 0 ? (
+        <p role="status" data-testid="badge-unlocked" className="flex items-start gap-2 rounded-2xl border border-gold/50 bg-gold/15 p-4 text-sm font-bold text-gold">
+          <Award className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <span>New {unlocked.length === 1 ? "badge" : "badges"} unlocked: {unlocked.join(", ")}</span>
+        </p>
+      ) : null}
+
+      {badges.length > 0 ? (
+        <section aria-labelledby="my-badges-heading" className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-glow">
+            {badges.filter((badge) => badge.earned).length} of {badges.length} earned
+          </p>
+          <h2 id="my-badges-heading" className="mb-4 mt-1 font-display text-3xl font-extrabold uppercase italic leading-none">Your badges</h2>
+          <BadgeGrid badges={badges} narrow />
+          <p className="mt-4 text-xs text-muted-foreground">Badges are worked out again every time a result is saved or changed.</p>
+        </section>
+      ) : null}
     </div>
   );
 }

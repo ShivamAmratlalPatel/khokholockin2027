@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ENTRY_LIMITS } from "./challenge";
 import { MAX_DATE, MIN_DATE, getLondonDateKey, isDateKey } from "./leaderboards";
 import type { Club } from "./placeholder-data";
+import type { Badge } from "./profiles";
 
 export const PASSCODE_MIN = 8;
 export const PASSCODE_MAX = 128;
@@ -12,7 +13,7 @@ export type LogEntry = { date: string; steps: number; cardio: number; lifts: num
 
 export type SignInResult = { ok: true; mustChange: boolean } | { ok: false; error: string };
 export type ChangeResult = { ok: true } | { ok: false; error: string };
-export type EntriesResult = { ok: true; entries: LogEntry[] } | { ok: false; error: string };
+export type EntriesResult = { ok: true; entries: LogEntry[]; badges: Badge[] } | { ok: false; error: string };
 export type SaveResult = { ok: true; entry: LogEntry } | { ok: false; error: string };
 
 export const SIGNED_OUT = "Please sign in again.";

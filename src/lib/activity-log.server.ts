@@ -12,7 +12,10 @@ import {
   type SaveResult,
   type SignInResult,
 } from "./activity-log";
+import { CHALLENGE_END } from "./challenge";
+import type { ActivityEntry } from "./leaderboards";
 import { hashPasscode, verifyPasscode } from "./passcode.server";
+import { buildProfile, type Badge } from "./profiles";
 
 type SessionData = { participantId?: string; version?: number };
 
@@ -173,7 +176,41 @@ export async function getMyEntries(): Promise<EntriesResult> {
     .eq("participant_id", me.participant.id)
     .order("activity_date");
   if (error) throw new Error("Could not load entries.");
-  return { ok: true, entries: data.map(toEntry) };
+  return { ok: true, entries: data.map(toEntry), badges: await loadBadges(me.participant.id) };
+}
+
+/**
+ * Badges are never stored: they are worked out from everyone's saved results on each read,
+ * so any added, changed or removed result is reflected the next time they are loaded.
+ */
+async function loadBadges(participantId: string): Promise<Badge[]> {
+  const athletes = (await listParticipants()).map((person) => ({ id: person.id, name: person.name, club: person.club }));
+  const entries: ActivityEntry[] = [];
+  const page = 1000;
+  for (let from = 0; ; from += page) {
+    const { data, error } = await supabaseAdmin
+      .from("activities")
+      .select("participant_id, activity_date, steps, cardio_minutes, lifting_reps")
+      .order("id")
+      .range(from, from + page - 1);
+    if (error) throw new Error("Could not load results.");
+    for (const row of data) {
+      const base = { athleteId: row.participant_id, date: row.activity_date };
+      if (row.steps > 0) entries.push({ ...base, category: "steps", value: row.steps });
+      if (row.cardio_minutes > 0) entries.push({ ...base, category: "cardio", value: row.cardio_minutes });
+      if (row.lifting_reps > 0) entries.push({ ...base, category: "lifts", value: row.lifting_reps });
+    }
+    if (data.length < page) break;
+  }
+  const now = new Date();
+  const profile = buildProfile({
+    athleteId: participantId,
+    athletes,
+    entries,
+    through: latestLoggableDate(now),
+    final: now.getTime() >= CHALLENGE_END,
+  });
+  return profile?.badges ?? [];
 }
 
 /** One row per person per day: saving a day that already has a row updates that row. */
