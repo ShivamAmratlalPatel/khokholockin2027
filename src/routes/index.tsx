@@ -44,7 +44,9 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(announcementsQuery),
   component: Index,
   errorComponent: HomeError,
-  notFoundComponent: () => <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground">This page doesn't exist.</p>,
+  notFoundComponent: () => (
+    <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground">This page doesn't exist.</p>
+  ),
 });
 
 function HomeError({ reset }: ErrorComponentProps) {
@@ -86,14 +88,20 @@ function Index() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 lg:px-6 lg:py-8">
       <Hero />
-      <div className="mt-6"><Announcements /></div>
+      <div className="mt-6">
+        <Announcements />
+      </div>
       <QuickActions />
-      <div className="mt-8"><DailyActivitySection /></div>
+      <div className="mt-8">
+        <DailyActivitySection />
+      </div>
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <TopFive />
         <CategoryLeaders />
       </div>
-      <div className="mt-10"><PointsCard /></div>
+      <div className="mt-10">
+        <PointsCard />
+      </div>
     </main>
   );
 }
@@ -123,17 +131,28 @@ function Hero() {
             </p>
           </div>
           <h1 className="competition-title mt-5 font-display text-[clamp(3.7rem,8vw,7.4rem)] font-extrabold uppercase leading-[0.87] sm:mt-7">
-            KHO KHO<span className="mt-2 block">LOCK IN<span className="text-gold">.2027</span></span>
+            KHO KHO
+            <span className="mt-2 block">
+              LOCK IN <span className="text-gold">2027</span>
+            </span>
           </h1>
           <p className="mt-4 font-display text-lg font-bold uppercase tracking-wide sm:mt-6 sm:text-2xl">
             31 days. Three disciplines. <span className="text-gold">One champion.</span>
           </p>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Log your steps, cardio and lifts every day. Earn your points. Race for the podium.</p>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+            Log your steps, cardio and lifts every day. Earn your points. Race for the podium.
+          </p>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:flex sm:gap-3">
-            <Link to="/log" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-gold px-2 text-xs font-bold uppercase tracking-wider text-gold-foreground transition-colors hover:bg-gold/90 sm:px-5 sm:text-sm">
+            <Link
+              to="/log"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-gold px-2 text-xs font-bold uppercase tracking-wider text-gold-foreground transition-colors hover:bg-gold/90 sm:px-5 sm:text-sm"
+            >
               Log today's activity <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <Link to="/leaderboards" className="inline-flex min-h-12 items-center justify-center gap-2 border border-border px-2 text-xs font-bold uppercase tracking-wider transition-colors hover:bg-accent sm:px-5 sm:text-sm">
+            <Link
+              to="/leaderboards"
+              className="inline-flex min-h-12 items-center justify-center gap-2 border border-border px-2 text-xs font-bold uppercase tracking-wider transition-colors hover:bg-accent sm:px-5 sm:text-sm"
+            >
               View leaderboards <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
@@ -141,10 +160,18 @@ function Hero() {
         <aside className="flex flex-col justify-between border-t border-border bg-background/30 p-5 sm:p-8 md:grid md:grid-cols-2 md:items-center md:gap-8 lg:flex lg:items-stretch lg:gap-0 lg:border-t-0 lg:border-l lg:p-6">
           <div className="hidden md:block">
             <p className="sport-label text-gold">January championship</p>
-            <p className="mt-3 whitespace-nowrap font-display text-5xl font-extrabold leading-none">01—31<span className="mt-2 block text-3xl text-muted-foreground">JANUARY 2027</span></p>
-            <div className="mt-5 border-l-2 border-primary-glow pl-4 text-sm uppercase tracking-wider text-muted-foreground">Two clubs.<br />One collective commitment.</div>
+            <p className="mt-3 whitespace-nowrap font-display text-5xl font-extrabold leading-none">
+              01—31<span className="mt-2 block text-3xl text-muted-foreground">JANUARY 2027</span>
+            </p>
+            <div className="mt-5 border-l-2 border-primary-glow pl-4 text-sm uppercase tracking-wider text-muted-foreground">
+              Two clubs.
+              <br />
+              One collective commitment.
+            </div>
           </div>
-          <div className="min-w-0 lg:mt-8"><Countdown /></div>
+          <div className="min-w-0 lg:mt-8">
+            <Countdown />
+          </div>
         </aside>
       </div>
       <dl className="grid grid-cols-3 border-t border-border bg-primary/25">
@@ -153,9 +180,15 @@ function Hero() {
           { label: "Days", value: "31", detail: "Every day counts" },
           { label: "Disciplines", value: "03", detail: "Steps · cardio · lifts" },
         ].map((stat) => (
-          <div key={stat.label} className="min-w-0 border-r border-border px-4 py-4 last:border-r-0 sm:grid sm:grid-cols-[4rem_minmax(0,1fr)] sm:items-center sm:gap-4 sm:px-6 sm:py-5 lg:px-8">
+          <div
+            key={stat.label}
+            className="min-w-0 border-r border-border px-4 py-4 last:border-r-0 sm:grid sm:grid-cols-[4rem_minmax(0,1fr)] sm:items-center sm:gap-4 sm:px-6 sm:py-5 lg:px-8"
+          >
             <dd className="font-display text-5xl font-extrabold tabular-nums leading-none sm:text-6xl">{stat.value}</dd>
-            <dt className="mt-2 sm:mt-0"><span className="sport-label block">{stat.label}</span><span className="mt-1 hidden text-xs text-muted-foreground sm:block">{stat.detail}</span></dt>
+            <dt className="mt-2 sm:mt-0">
+              <span className="sport-label block">{stat.label}</span>
+              <span className="mt-1 hidden text-xs text-muted-foreground sm:block">{stat.detail}</span>
+            </dt>
           </div>
         ))}
       </dl>
@@ -172,8 +205,16 @@ function QuickActions() {
         { to: "/athletes" as const, title: "Athletes", detail: "Profiles and achievements" },
         { to: "/" as const, title: "How points work", detail: "F1-style scoring", hash: "points" },
       ].map((item) => (
-        <Link key={item.title} to={item.to} {...(item.hash ? { hash: item.hash } : {})} className="group grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-r border-border px-3 py-3 transition-colors last:border-r-0 hover:bg-card sm:px-5">
-          <span className="min-w-0"><span className="block font-display text-xl font-bold uppercase">{item.title}</span><span className="block text-xs text-muted-foreground">{item.detail}</span></span>
+        <Link
+          key={item.title}
+          to={item.to}
+          {...(item.hash ? { hash: item.hash } : {})}
+          className="group grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-r border-border px-3 py-3 transition-colors last:border-r-0 hover:bg-card sm:px-5"
+        >
+          <span className="min-w-0">
+            <span className="block font-display text-xl font-bold uppercase">{item.title}</span>
+            <span className="block text-xs text-muted-foreground">{item.detail}</span>
+          </span>
           <ArrowRight className="size-4 text-gold" aria-hidden />
         </Link>
       ))}
@@ -182,13 +223,21 @@ function QuickActions() {
 }
 
 function SampleTag() {
-  return <span className="shrink-0 border-l-2 border-gold pl-2 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">Sample data</span>;
+  return (
+    <span className="shrink-0 border-l-2 border-gold pl-2 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+      Sample data
+    </span>
+  );
 }
 
 function DailyActivitySection() {
   return (
     <section aria-label="Today's activity">
-      <SectionHeading eyebrow={`Day ${SAMPLE_DAY} · ${SAMPLE_DATE_LABEL}`} title="Today's activity" action={<SampleTag />} />
+      <SectionHeading
+        eyebrow={`Day ${SAMPLE_DAY} · ${SAMPLE_DATE_LABEL}`}
+        title="Today's activity"
+        action={<SampleTag />}
+      />
       <div className="grid gap-4 sm:grid-cols-3">
         {DAILY_ACTIVITY.map((item, index) => {
           const style = CATEGORY[item.key];
@@ -196,15 +245,45 @@ function DailyActivitySection() {
           const up = item.change >= 0;
           return (
             <article key={item.key} className={cn("discipline-panel bg-card px-4 py-5 sm:px-5", style.text)}>
-              <div className="flex items-baseline justify-between gap-2"><h3 className="font-display text-2xl font-bold uppercase">{item.key === "lifts" ? "Weightlifting" : item.label}</h3><span className="font-display text-lg text-muted-foreground">0{index + 1}</span></div>
-              <p className="mt-4"><span className="block font-display text-[clamp(2.6rem,4vw,3.7rem)] font-extrabold tabular-nums leading-none text-foreground">{fmt(item.total)}</span><span className="mt-1 block text-xs text-muted-foreground">{item.unit} across both clubs</span></p>
-              <div className="mt-5 flex h-12 items-end gap-1.5" aria-hidden>
-                {item.trend.map((value, i) => <span key={i} className={cn("flex-1", style.bar, i === item.trend.length - 1 ? "opacity-100" : "opacity-30")} style={{ height: `${Math.round((value / peak) * 100)}%` }} />)}
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="font-display text-2xl font-bold uppercase">
+                  {item.key === "lifts" ? "Weightlifting" : item.label}
+                </h3>
+                <span className="font-display text-lg text-muted-foreground">0{index + 1}</span>
               </div>
-              <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-muted-foreground">{up ? <ArrowUp className="size-3" aria-hidden /> : <ArrowDown className="size-3" aria-hidden />}<span className={up ? "text-success" : "text-destructive"}>{Math.abs(item.change)}%</span> vs previous day</div>
+              <p className="mt-4">
+                <span className="block font-display text-[clamp(2.6rem,4vw,3.7rem)] font-extrabold tabular-nums leading-none text-foreground">
+                  {fmt(item.total)}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">{item.unit} across both clubs</span>
+              </p>
+              <div className="mt-5 flex h-12 items-end gap-1.5" aria-hidden>
+                {item.trend.map((value, i) => (
+                  <span
+                    key={i}
+                    className={cn("flex-1", style.bar, i === item.trend.length - 1 ? "opacity-100" : "opacity-30")}
+                    style={{ height: `${Math.round((value / peak) * 100)}%` }}
+                  />
+                ))}
+              </div>
+              <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+                {up ? <ArrowUp className="size-3" aria-hidden /> : <ArrowDown className="size-3" aria-hidden />}
+                <span className={up ? "text-success" : "text-destructive"}>{Math.abs(item.change)}%</span> vs previous
+                day
+              </div>
               <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-3 text-xs text-foreground">
-                <div><dt className="text-muted-foreground">Average</dt><dd className="mt-1 font-semibold tabular-nums">{fmt(item.average)} {item.unit}</dd></div>
-                <div><dt className="text-muted-foreground">Logged</dt><dd className="mt-1 font-semibold tabular-nums">{item.logged} of {ATHLETE_COUNT}</dd></div>
+                <div>
+                  <dt className="text-muted-foreground">Average</dt>
+                  <dd className="mt-1 font-semibold tabular-nums">
+                    {fmt(item.average)} {item.unit}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Logged</dt>
+                  <dd className="mt-1 font-semibold tabular-nums">
+                    {item.logged} of {ATHLETE_COUNT}
+                  </dd>
+                </div>
               </dl>
             </article>
           );
@@ -215,33 +294,95 @@ function DailyActivitySection() {
 }
 
 function Avatar({ name, gold = false }: { name: string; gold?: boolean }) {
-  return <span className={cn("flex size-10 shrink-0 items-center justify-center font-display text-lg font-bold", gold ? "bg-gold text-gold-foreground" : "bg-accent text-accent-foreground")} aria-hidden>{initials(name)}</span>;
+  return (
+    <span
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center font-display text-lg font-bold",
+        gold ? "bg-gold text-gold-foreground" : "bg-accent text-accent-foreground",
+      )}
+      aria-hidden
+    >
+      {initials(name)}
+    </span>
+  );
 }
 
 function Move({ move }: { move: number }) {
-  if (move === 0) return <span className="inline-flex items-center text-muted-foreground" title="No change"><Minus className="size-3.5" aria-hidden /><span className="sr-only">No change</span></span>;
+  if (move === 0)
+    return (
+      <span className="inline-flex items-center text-muted-foreground" title="No change">
+        <Minus className="size-3.5" aria-hidden />
+        <span className="sr-only">No change</span>
+      </span>
+    );
   const up = move > 0;
-  return <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold", up ? "text-success" : "text-destructive")}>{up ? <ArrowUp className="size-3.5" aria-hidden /> : <ArrowDown className="size-3.5" aria-hidden />}{Math.abs(move)}<span className="sr-only">{up ? "places up" : "places down"}</span></span>;
+  return (
+    <span
+      className={cn("inline-flex items-center gap-0.5 text-xs font-semibold", up ? "text-success" : "text-destructive")}
+    >
+      {up ? <ArrowUp className="size-3.5" aria-hidden /> : <ArrowDown className="size-3.5" aria-hidden />}
+      {Math.abs(move)}
+      <span className="sr-only">{up ? "places up" : "places down"}</span>
+    </span>
+  );
 }
 
 function TopFive() {
   return (
     <section aria-label="Overall top five">
-      <SectionHeading eyebrow="The points race" title="Overall top five" action={<Link to="/leaderboards" className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-gold hover:text-foreground">Full table <ChevronRight className="size-4" aria-hidden /></Link>} />
+      <SectionHeading
+        eyebrow="The points race"
+        title="Overall top five"
+        action={
+          <Link
+            to="/leaderboards"
+            className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-gold hover:text-foreground"
+          >
+            Full table <ChevronRight className="size-4" aria-hidden />
+          </Link>
+        }
+      />
       <ol className="grid grid-cols-3 gap-x-2 gap-y-0 sm:gap-x-3">
         {TOP_FIVE.map((row) => {
           const podium = row.rank <= 3;
           return (
-            <li key={row.name} data-testid="top-five-row" className={cn(podium ? "min-w-0 border-t-2 border-primary-glow bg-card px-3 py-4 sm:px-4" : "col-span-3 grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-4", row.rank === 1 && "podium-leader bg-gold/10")}>
-              <span className={cn("broadcast-rank font-display text-4xl font-extrabold leading-none", row.rank === 1 ? "text-gold" : "text-muted-foreground")}>{String(row.rank).padStart(2, "0")}</span>
+            <li
+              key={row.name}
+              data-testid="top-five-row"
+              className={cn(
+                podium
+                  ? "min-w-0 border-t-2 border-primary-glow bg-card px-3 py-4 sm:px-4"
+                  : "col-span-3 grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-4",
+                row.rank === 1 && "podium-leader bg-gold/10",
+              )}
+            >
+              <span
+                className={cn(
+                  "broadcast-rank font-display text-4xl font-extrabold leading-none",
+                  row.rank === 1 ? "text-gold" : "text-muted-foreground",
+                )}
+              >
+                {String(row.rank).padStart(2, "0")}
+              </span>
               <div className={cn("min-w-0", podium && "mt-5")}>
-                <p className={cn("font-display font-bold leading-tight", podium ? "text-xl sm:text-2xl" : "text-xl")}>{row.name}</p>
+                <p className={cn("font-display font-bold leading-tight", podium ? "text-xl sm:text-2xl" : "text-xl")}>
+                  {row.name}
+                </p>
                 <p className="mt-1 break-words text-xs text-muted-foreground">{CLUB_NAME[row.club]}</p>
                 <p className="mt-2 text-xs text-primary-glow">+{row.todayPoints} today</p>
               </div>
               <div className={cn(podium ? "mt-5 border-t border-border pt-3" : "text-right")}>
-                <p className={cn("font-display font-extrabold tabular-nums leading-none", podium ? "text-5xl" : "text-3xl")}>{row.points}</p>
-                <p className="mt-2 flex items-center gap-2 text-[0.65rem] uppercase tracking-wider text-muted-foreground">pts <Move move={row.move} /></p>
+                <p
+                  className={cn(
+                    "font-display font-extrabold tabular-nums leading-none",
+                    podium ? "text-5xl" : "text-3xl",
+                  )}
+                >
+                  {row.points}
+                </p>
+                <p className="mt-2 flex items-center gap-2 text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+                  pts <Move move={row.move} />
+                </p>
               </div>
             </li>
           );
@@ -259,9 +400,24 @@ function CategoryLeaders() {
         {CATEGORY_LEADERS.map((leader) => {
           const style = CATEGORY[leader.key];
           return (
-            <article key={leader.key} data-testid="category-leader" className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-4 first:pt-1">
-              <div className="min-w-0"><p className={cn("sport-label", style.text)}>{leader.label}</p><p className="mt-2 font-display text-2xl font-bold">{leader.name}</p><p className="text-xs text-muted-foreground">{CLUB_NAME[leader.club]}</p><p className="mt-2 text-xs text-muted-foreground">{fmt(leader.margin)} {leader.unit} clear of {leader.runnerUp}</p></div>
-              <div className="self-center text-right"><p className="font-display text-4xl font-extrabold tabular-nums leading-none">{fmt(leader.value)}</p><p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{leader.unit}</p><p className="mt-2 text-xs font-semibold text-gold">+{POINTS_SCALE[0]} pts</p></div>
+            <article
+              key={leader.key}
+              data-testid="category-leader"
+              className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-4 first:pt-1"
+            >
+              <div className="min-w-0">
+                <p className={cn("sport-label", style.text)}>{leader.label}</p>
+                <p className="mt-2 font-display text-2xl font-bold">{leader.name}</p>
+                <p className="text-xs text-muted-foreground">{CLUB_NAME[leader.club]}</p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {fmt(leader.margin)} {leader.unit} clear of {leader.runnerUp}
+                </p>
+              </div>
+              <div className="self-center text-right">
+                <p className="font-display text-4xl font-extrabold tabular-nums leading-none">{fmt(leader.value)}</p>
+                <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{leader.unit}</p>
+                <p className="mt-2 text-xs font-semibold text-gold">+{POINTS_SCALE[0]} pts</p>
+              </div>
             </article>
           );
         })}
@@ -272,10 +428,27 @@ function CategoryLeaders() {
 
 function PointsCard() {
   return (
-    <section id="points" aria-label="How points work" className="grid scroll-mt-24 gap-6 border-y border-border bg-card px-5 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center">
-      <div><p className="sport-label text-primary-glow">The scoring system</p><h2 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none">How points work</h2><p className="mt-3 text-sm text-muted-foreground">Every day, the top ten in each category score points. Ties share the higher points.</p></div>
+    <section
+      id="points"
+      aria-label="How points work"
+      className="grid scroll-mt-24 gap-6 border-y border-border bg-card px-5 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center"
+    >
+      <div>
+        <p className="sport-label text-primary-glow">The scoring system</p>
+        <h2 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none">How points work</h2>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Every day, the top ten in each category score points. Ties share the higher points.
+        </p>
+      </div>
       <ol className="grid grid-cols-5 gap-y-4 sm:grid-cols-10">
-        {POINTS_SCALE.map((points, i) => <li key={i} className="border-r border-border px-1 text-center last:border-r-0"><span className="block text-[0.65rem] uppercase tracking-wider text-muted-foreground">P{i + 1}</span><span className={cn("mt-1 block font-display text-3xl font-extrabold leading-none", i < 3 && "text-gold")}>{points}</span></li>)}
+        {POINTS_SCALE.map((points, i) => (
+          <li key={i} className="border-r border-border px-1 text-center last:border-r-0">
+            <span className="block text-[0.65rem] uppercase tracking-wider text-muted-foreground">P{i + 1}</span>
+            <span className={cn("mt-1 block font-display text-3xl font-extrabold leading-none", i < 3 && "text-gold")}>
+              {points}
+            </span>
+          </li>
+        ))}
       </ol>
     </section>
   );
