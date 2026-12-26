@@ -113,7 +113,7 @@ function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: st
 function Hero() {
   return (
     <section className="championship-hero overflow-hidden" aria-label="The January championship">
-      <div className="grid md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="p-5 sm:p-8 lg:p-10">
           <div className="flex items-center gap-4">
             <ClubLogos size="lg" />
@@ -138,13 +138,13 @@ function Hero() {
             </Link>
           </div>
         </div>
-        <aside className="flex flex-col justify-between border-t border-border bg-background/30 p-5 sm:p-8 md:border-t-0 lg:p-7">
+        <aside className="flex flex-col justify-between border-t border-border bg-background/30 p-5 sm:p-8 md:grid md:grid-cols-2 md:items-center md:gap-8 lg:flex lg:items-stretch lg:gap-0 lg:border-t-0 lg:border-l lg:p-6">
           <div className="hidden md:block">
             <p className="sport-label text-gold">January championship</p>
-            <p className="mt-3 font-display text-5xl font-extrabold leading-none">01—31<span className="mt-1 block text-3xl text-muted-foreground">JANUARY 2027</span></p>
+            <p className="mt-3 whitespace-nowrap font-display text-5xl font-extrabold leading-none">01—31<span className="mt-2 block text-3xl text-muted-foreground">JANUARY 2027</span></p>
             <div className="mt-5 border-l-2 border-primary-glow pl-4 text-sm uppercase tracking-wider text-muted-foreground">Two clubs.<br />One collective commitment.</div>
           </div>
-          <div className="md:mt-7"><Countdown /></div>
+          <div className="min-w-0 lg:mt-8"><Countdown /></div>
         </aside>
       </div>
       <dl className="grid grid-cols-3 border-t border-border bg-primary/25">
@@ -153,7 +153,7 @@ function Hero() {
           { label: "Days", value: "31", detail: "Every day counts" },
           { label: "Disciplines", value: "03", detail: "Steps · cardio · lifts" },
         ].map((stat) => (
-          <div key={stat.label} className="min-w-0 border-r border-border px-4 py-4 last:border-r-0 sm:flex sm:items-center sm:gap-4 sm:px-8">
+          <div key={stat.label} className="min-w-0 border-r border-border px-4 py-4 last:border-r-0 sm:grid sm:grid-cols-[4rem_minmax(0,1fr)] sm:items-center sm:gap-4 sm:px-6 sm:py-5 lg:px-8">
             <dd className="font-display text-5xl font-extrabold tabular-nums leading-none sm:text-6xl">{stat.value}</dd>
             <dt className="mt-2 sm:mt-0"><span className="sport-label block">{stat.label}</span><span className="mt-1 hidden text-xs text-muted-foreground sm:block">{stat.detail}</span></dt>
           </div>

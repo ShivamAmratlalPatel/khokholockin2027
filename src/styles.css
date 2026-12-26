@@ -180,16 +180,6 @@
   border-top: 4px solid var(--gold);
   background: var(--card);
 }
-.championship-hero::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 28%;
-  width: 1px;
-  background: var(--border);
-  pointer-events: none;
-}
 .competition-title { font-stretch: condensed; letter-spacing: -0.025em; }
 .broadcast-rank { letter-spacing: -0.045em; }
 .discipline-panel { border-top: 3px solid currentColor; }
@@ -199,7 +189,6 @@
 .save-confirmation { animation: confirm-in 180ms ease-out; }
 @keyframes confirm-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 767px) {
-  .championship-hero::after { display: none; }
   main > header h1 { overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {

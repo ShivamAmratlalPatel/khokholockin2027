@@ -27,15 +27,15 @@ export function Countdown() {
 
   return (
     <div className="border-t border-border pt-5">
-      <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-gold">
-        <span className="size-2 rounded-full bg-gold" aria-hidden />
+      <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-gold">
+        <span className="size-2 shrink-0 rounded-full bg-gold" aria-hidden />
         <span data-testid="countdown-headline">{value ? HEADLINES[value.phase] : "Challenge countdown"}</span>
         {value?.day ? <span className="text-muted-foreground">· Day {value.day} of 31</span> : null}
       </p>
-      <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-3" role="timer" aria-live="off">
+      <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-3 md:gap-0" role="timer" aria-live="off">
         {cells.map((cell) => (
-          <div key={cell.label} className="border-r border-border px-1 py-2 text-center last:border-r-0">
-            <div className="font-display text-5xl font-extrabold tabular-nums leading-none sm:text-6xl">
+          <div key={cell.label} className="min-w-0 border-r border-border px-1 py-2 text-center last:border-r-0 md:px-2">
+            <div className="font-display text-5xl font-extrabold tabular-nums leading-none sm:text-6xl md:text-[2.75rem]">
               {cell.n === undefined ? "--" : String(cell.n).padStart(2, "0")}
             </div>
             <div className="mt-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
