@@ -86,3 +86,57 @@ export const CATEGORY_LEADERS: CategoryLeader[] = [
   { key: "cardio", label: "Cardio", name: "Callum Hughes", club: "MCR", value: 110, unit: "min", runnerUp: "Sana Iqbal", margin: 15 },
   { key: "lifts", label: "Weightlifting", name: "Rohan Kulkarni", club: "MCR", value: 720, unit: "reps", runnerUp: "Aarav Mehta", margin: 60 },
 ];
+
+export type SampleAthlete = {
+  id: string;
+  name: string;
+  club: Club;
+};
+
+export type SampleActivity = {
+  athleteId: string;
+  date: string;
+  category: CategoryKey;
+  value: number;
+};
+
+const ATHLETE_NAMES: ReadonlyArray<readonly [string, Club]> = [
+  ["Aarav Mehta", "MCR"], ["Priya Desai", "LEI"], ["Callum Hughes", "MCR"],
+  ["Sana Iqbal", "LEI"], ["Rohan Kulkarni", "MCR"], ["Maya Thompson", "LEI"],
+  ["Dev Patel", "MCR"], ["Amara Okafor", "LEI"], ["Ethan Williams", "MCR"],
+  ["Nisha Sharma", "LEI"], ["Oliver Brown", "MCR"], ["Zara Ahmed", "LEI"],
+  ["Arjun Singh", "MCR"], ["Freya Wilson", "LEI"], ["Kabir Shah", "MCR"],
+  ["Imogen Clarke", "LEI"], ["Vihaan Joshi", "MCR"], ["Jessica Taylor", "LEI"],
+  ["Aditya Rao", "MCR"], ["Chloe Evans", "LEI"], ["Reece Morgan", "MCR"],
+  ["Ananya Reddy", "LEI"], ["Harry Foster", "MCR"], ["Leila Hussein", "LEI"],
+  ["Dylan Price", "MCR"], ["Meera Nair", "LEI"], ["Joshua Bennett", "MCR"],
+  ["Sofia Khan", "LEI"], ["Ryan Cooper", "MCR"], ["Ishaan Verma", "LEI"],
+  ["Georgia Hall", "MCR"], ["Neel Chaudhary", "LEI"], ["Lucy Ward", "MCR"],
+  ["Arnav Kapoor", "LEI"], ["Bethany Reed", "MCR"], ["Kian Malhotra", "LEI"],
+  ["Samuel Turner", "MCR"], ["Tara Menon", "LEI"],
+];
+
+export const SAMPLE_ATHLETES: SampleAthlete[] = ATHLETE_NAMES.map(([name, club], index) => ({
+  id: `athlete-${index + 1}`,
+  name,
+  club,
+}));
+
+// Deterministic sample entries: no randomness, and no data leaves the app.
+export const SAMPLE_ACTIVITIES: SampleActivity[] = SAMPLE_ATHLETES.flatMap((athlete, athleteIndex) => {
+  const entries: SampleActivity[] = [];
+  for (let day = 1; day <= SAMPLE_DAY; day += 1) {
+    if ((day + athleteIndex * 2) % 13 === 0) continue;
+    const date = `2027-01-${String(day).padStart(2, "0")}`;
+    const boost = Math.max(0, 5 - athleteIndex);
+    const steps = 6_500 + ((athleteIndex * 1_871 + day * 1_193 + athleteIndex * day * 71) % 15_500) + boost * 900;
+    const cardio = 25 + ((athleteIndex * 17 + day * 11 + athleteIndex * day * 5) % 85) + boost * 4;
+    const lifts = 120 + ((athleteIndex * 61 + day * 37 + athleteIndex * day * 13) % 560) + boost * 25;
+    entries.push(
+      { athleteId: athlete.id, date, category: "steps", value: steps },
+      { athleteId: athlete.id, date, category: "cardio", value: cardio },
+      { athleteId: athlete.id, date, category: "lifts", value: lifts },
+    );
+  }
+  return entries;
+});
