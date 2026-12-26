@@ -142,14 +142,14 @@ function StoryPreview({
 }) {
   return (
     <section className={cn(card, "min-w-0")}>
-      <h3 className="font-display text-2xl font-extrabold uppercase italic">{title}</h3>
+      <h3 className="font-display text-2xl font-extrabold uppercase">{title}</h3>
       <img
         src={src}
         alt={alt}
         width={1080}
         height={1920}
         loading="lazy"
-        className="mt-3 aspect-[9/16] w-full rounded-xl border border-border object-contain"
+        className="mt-3 aspect-[9/16] w-full rounded-sm border border-border object-contain"
       />
       <button type="button" className={cn(smallButton, "mt-4 w-full")} onClick={onDownload}>
         <Download className="size-4" aria-hidden />

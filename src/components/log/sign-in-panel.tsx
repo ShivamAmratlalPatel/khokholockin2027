@@ -8,9 +8,9 @@ import { CLUB_NAME, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "h-12 w-full rounded-lg border border-input bg-background/70 px-3 text-base font-semibold text-foreground outline-hidden placeholder:text-muted-foreground focus:ring-2 focus:ring-ring";
+  "h-12 w-full rounded-sm border border-input bg-background/70 px-3 text-base font-semibold text-foreground outline-hidden placeholder:text-muted-foreground focus:ring-2 focus:ring-ring";
 const primaryButton =
-  "h-12 w-full rounded-full bg-gold-gradient px-6 text-sm font-bold text-gold-foreground shadow-gold disabled:opacity-60";
+  "h-12 w-full rounded-sm bg-gold-gradient px-6 text-sm font-bold text-gold-foreground  disabled:opacity-60";
 
 function PasscodeField({
   id,
@@ -96,9 +96,9 @@ export function SignInPanel() {
     const query = search.trim().toLowerCase();
     const matches = (participants.data ?? []).filter((person) => person.name.toLowerCase().includes(query));
     return (
-      <section aria-labelledby="pick-heading" className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
+      <section aria-labelledby="pick-heading" className="rounded-sm border border-border bg-card p-4  sm:p-6">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-glow">Step 1 of 2</p>
-        <h2 id="pick-heading" className="mt-1 font-display text-3xl font-extrabold uppercase italic leading-none">Who are you?</h2>
+        <h2 id="pick-heading" className="mt-1 font-display text-3xl font-extrabold uppercase leading-none">Who are you?</h2>
         <label className="relative mt-4 block">
           <span className="sr-only">Search for your name</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -122,7 +122,7 @@ export function SignInPanel() {
         ) : matches.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">No name matches that search.</p>
         ) : (
-          <ul aria-label="Participants" className="mt-3 max-h-[26rem] divide-y divide-border overflow-y-auto rounded-xl border border-border">
+          <ul aria-label="Participants" className="mt-3 max-h-[26rem] divide-y divide-border overflow-y-auto rounded-sm border border-border">
             {matches.map((person) => (
               <li key={person.id}>
                 <button
@@ -133,7 +133,7 @@ export function SignInPanel() {
                   }}
                   className="grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-left hover:bg-accent"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent font-display text-base font-bold" aria-hidden>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-accent font-display text-base font-bold" aria-hidden>
                     {initials(person.name)}
                   </span>
                   <span className="min-w-0">
@@ -151,11 +151,11 @@ export function SignInPanel() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
+    <form onSubmit={submit} noValidate className="rounded-sm border border-border bg-card p-4  sm:p-6">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-glow">Step 2 of 2</p>
-      <h2 className="mt-1 font-display text-3xl font-extrabold uppercase italic leading-none">Enter your passcode</h2>
-      <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-background/40 p-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-gradient font-display text-lg font-bold text-primary-foreground" aria-hidden>
+      <h2 className="mt-1 font-display text-3xl font-extrabold uppercase leading-none">Enter your passcode</h2>
+      <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border border-border bg-background/40 p-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-primary-gradient font-display text-lg font-bold text-primary-foreground" aria-hidden>
           {initials(picked.name)}
         </span>
         <span className="min-w-0">
@@ -169,7 +169,7 @@ export function SignInPanel() {
             setPasscode("");
             setError(null);
           }}
-          className="h-10 shrink-0 rounded-full border border-border px-4 text-sm font-bold hover:bg-accent"
+          className="h-10 shrink-0 rounded-sm border border-border px-4 text-sm font-bold hover:bg-accent"
         >
           Not you?
         </button>
@@ -223,12 +223,12 @@ export function ChangePasscodePanel({ name }: { name: string }) {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
+    <form onSubmit={submit} noValidate className="rounded-sm border border-border bg-card p-4  sm:p-6">
       <div className="flex items-center gap-2 text-gold">
         <KeyRound className="size-5 shrink-0" aria-hidden />
         <p className="text-xs font-bold uppercase tracking-[0.2em]">One more step, {name.split(" ")[0]}</p>
       </div>
-      <h2 className="mt-1 font-display text-3xl font-extrabold uppercase italic leading-none">Choose your own passcode</h2>
+      <h2 className="mt-1 font-display text-3xl font-extrabold uppercase leading-none">Choose your own passcode</h2>
       <p className="mt-2 text-sm text-muted-foreground">
         The one-time passcode only works to get you in. Pick one only you know, at least {PASSCODE_MIN} characters.
       </p>

@@ -37,7 +37,7 @@ export function AuditTab({ page, onPage }: { page: number; onPage: (page: number
           {log.data.entries.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">Nothing on this page.</p>
           ) : (
-            <ol className="mt-2 divide-y divide-border rounded-xl border border-border">
+            <ol className="mt-2 divide-y divide-border rounded-sm border border-border">
               {log.data.entries.map((entry) => (
                 <li key={entry.id} data-testid="audit-row" className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-3 py-2.5 text-sm">
                   <span className="min-w-0">

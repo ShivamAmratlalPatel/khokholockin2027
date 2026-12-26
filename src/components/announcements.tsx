@@ -16,7 +16,7 @@ export function Announcements() {
   const { data } = useSuspenseQuery(announcementsQuery);
   if (data.length === 0) return null;
   return (
-    <section aria-labelledby="announcements-heading" className="rounded-2xl border border-gold/40 bg-card p-4 shadow-card sm:p-5">
+    <section aria-labelledby="announcements-heading" className="rounded-sm border border-gold/40 bg-card p-4  sm:p-5">
       <h2 id="announcements-heading" className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-gold">
         <Megaphone className="size-4 shrink-0" aria-hidden />
         From the organisers
@@ -25,7 +25,7 @@ export function Announcements() {
         {data.map((item) => (
           <li key={item.id} data-testid="announcement">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-              <h3 className="min-w-0 font-display text-2xl font-extrabold uppercase italic leading-none">{item.title}</h3>
+              <h3 className="min-w-0 font-display text-2xl font-extrabold uppercase leading-none">{item.title}</h3>
               <time dateTime={item.at} className="shrink-0 text-xs text-muted-foreground">
                 {dateFormat.format(new Date(item.at))}
               </time>

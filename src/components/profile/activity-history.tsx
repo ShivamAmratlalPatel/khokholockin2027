@@ -13,12 +13,12 @@ export function ActivityHistory({ days, onEdit }: { days: ProfileDay[]; onEdit: 
   const visible = showAll ? past : past.slice(0, PAGE);
   return (
     <div>
-      <ol className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+      <ol className="overflow-hidden rounded-sm border border-border bg-card ">
         {visible.map((day) => (
           <li key={day.date} data-testid="history-row" className="border-b border-border px-4 py-4 last:border-b-0 sm:px-5">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
               <div className="min-w-0">
-                <p className="font-display text-xl font-extrabold uppercase italic leading-none">{dayLabel(day.date)}</p>
+                <p className="font-display text-xl font-extrabold uppercase leading-none">{dayLabel(day.date)}</p>
                 <p className="mt-1 text-xs font-semibold text-muted-foreground">
                   {day.logged ? (
                     <>
@@ -34,7 +34,7 @@ export function ActivityHistory({ days, onEdit }: { days: ProfileDay[]; onEdit: 
                 onClick={() => onEdit(day)}
                 aria-label={`${day.logged ? "Edit" : "Add"} entry for ${dayLabel(day.date)}`}
                 className={cn(
-                  "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold transition-colors",
+                  "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm px-4 text-sm font-bold transition-colors",
                   day.logged
                     ? "border border-border text-foreground hover:bg-accent"
                     : "bg-primary-gradient text-primary-foreground",
@@ -50,7 +50,7 @@ export function ActivityHistory({ days, onEdit }: { days: ProfileDay[]; onEdit: 
                   const meta = CATEGORY_META[key];
                   const rank = day.ranks[key];
                   return (
-                    <div key={key} className="min-w-0 rounded-lg bg-background/50 p-2.5">
+                    <div key={key} className="min-w-0 rounded-sm bg-background/50 p-2.5">
                       <dt className={cn("truncate text-[0.6rem] font-bold uppercase tracking-wider", meta.text)}>{meta.label}</dt>
                       <dd className="mt-1 font-display text-xl font-extrabold tabular-nums leading-none">
                         {day.values[key] > 0 ? fmt(day.values[key]) : "–"}
@@ -71,7 +71,7 @@ export function ActivityHistory({ days, onEdit }: { days: ProfileDay[]; onEdit: 
         <button
           type="button"
           onClick={() => setShowAll((value) => !value)}
-          className="mt-3 h-11 w-full rounded-full border border-border text-sm font-bold text-foreground hover:bg-accent"
+          className="mt-3 h-11 w-full rounded-sm border border-border text-sm font-bold text-foreground hover:bg-accent"
         >
           {showAll ? "Show fewer days" : `Show all ${past.length} days`}
         </button>

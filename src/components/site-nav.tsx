@@ -11,8 +11,8 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:px-6">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <div className="mx-auto flex h-20 max-w-6xl items-center gap-3 px-4 lg:px-6">
         <Link to="/" className="flex min-w-0 items-center gap-3">
           <ClubLogos />
           <span className="min-w-0 font-display leading-none">
@@ -31,15 +31,15 @@ export function SiteHeader() {
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.exact }}
-              className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
-              activeProps={{ className: "bg-accent text-foreground" }}
+              className="border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              activeProps={{ className: "border-gold text-foreground" }}
             >
               {item.label}
             </Link>
           ))}
           <Link
             to="/log"
-            className="ml-2 inline-flex items-center gap-2 rounded-full bg-gold-gradient px-5 py-2 text-sm font-bold text-gold-foreground shadow-gold transition-transform hover:-translate-y-0.5"
+            className="ml-2 inline-flex items-center gap-2 rounded-sm bg-gold-gradient px-5 py-2 text-sm font-bold text-gold-foreground transition-colors hover:bg-gold/90"
           >
             <PlusCircle className="size-4" aria-hidden />
             Log activity
@@ -54,7 +54,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {NAV.map((item) => (
@@ -63,7 +63,7 @@ export function MobileTabBar() {
               to={item.to}
               activeOptions={{ exact: item.exact }}
               className="flex h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground"
-              activeProps={{ className: "text-gold" }}
+              activeProps={{ className: "border-t-2 border-gold bg-card text-gold" }}
             >
               <item.icon className="size-5" aria-hidden />
               {item.short}

@@ -115,23 +115,23 @@ function LeaderboardsPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:px-6">
-      <header className="flex items-start justify-between gap-4">
+      <header className="relative min-w-0 border-b border-border pb-5">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary-glow">The championship</p>
-          <h1 className="mt-1 font-display text-5xl font-extrabold uppercase italic leading-none sm:text-7xl">
+          <h1 className="mt-1 font-display text-[2.65rem] font-extrabold uppercase leading-none sm:text-7xl">
             Leaderboards<span className="text-gold">.</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
             Every day counts. Follow the points race across both clubs and all three disciplines.
           </p>
         </div>
-        <span className="mt-1 shrink-0 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-gold">
+        <span className="mt-3 inline-block border-l-2 border-gold pl-2 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:absolute sm:right-0 sm:top-0 sm:mt-1">
           Sample data
         </span>
       </header>
 
-      <section aria-label="Leaderboard controls" className="mt-6 rounded-2xl border border-border bg-card p-3 shadow-card sm:p-4">
-        <nav aria-label="Leaderboard period" className="grid grid-cols-4 gap-1 rounded-xl bg-background/70 p-1">
+      <section aria-label="Leaderboard controls" className="mt-6 rounded-sm border border-border bg-card p-3  sm:p-4">
+        <nav aria-label="Leaderboard period" className="grid grid-cols-4 gap-1 rounded-sm bg-background/70 p-1">
           {VIEWS.map((item) => (
             <Link
               key={item.key}
@@ -139,8 +139,8 @@ function LeaderboardsPage() {
               search={{ ...currentSearch, view: item.key }}
               aria-current={view === item.key ? "page" : undefined}
               className={cn(
-                "rounded-lg px-2 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground sm:text-sm",
-                view === item.key && "bg-primary-gradient text-primary-foreground shadow-glow",
+                "rounded-sm px-2 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground sm:text-sm",
+                view === item.key && "bg-primary-gradient text-primary-foreground ",
               )}
             >
               {item.label}
@@ -148,7 +148,7 @@ function LeaderboardsPage() {
           ))}
         </nav>
 
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Category filter">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Category filter">
           {CATEGORIES.map((item) => {
             const Icon = item.icon;
             const active = category === item.key;
@@ -159,7 +159,7 @@ function LeaderboardsPage() {
                 search={{ ...currentSearch, category: item.key }}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors",
+                  "inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-sm border px-2 text-sm font-semibold transition-colors",
                   active
                     ? cn("border-transparent", item.tint, item.text)
                     : "border-border bg-background/40 text-muted-foreground hover:border-primary-glow/50 hover:text-foreground",
@@ -187,7 +187,7 @@ function LeaderboardsPage() {
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary-glow">
               {selectedCategory?.label ?? "All categories"}
             </p>
-            <h2 id="standings-heading" className="mt-1 font-display text-3xl font-extrabold uppercase italic leading-none sm:text-4xl">
+            <h2 id="standings-heading" className="mt-1 font-display text-3xl font-extrabold uppercase leading-none sm:text-4xl">
               {view === "overall" ? "Championship standings" : `${VIEWS.find((item) => item.key === view)?.label ?? ""} standings`}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">{getPeriodDescription(view, date, week, month)}</p>
@@ -197,13 +197,15 @@ function LeaderboardsPage() {
           </p>
         </div>
 
-        <dl className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+        <dl className="mt-4 grid grid-cols-3 border-y border-border py-3">
           <Stat label="Athletes" value={fmt(rows.length)} icon={Users} />
           <Stat label="Points" value={fmt(totalPoints)} icon={Medal} />
           <Stat label="Total days" value={fmt(athleteDays)} icon={CalendarDays} />
         </dl>
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+        {rows.length > 0 ? <RankingPodium rows={rows.filter((row) => row.rank <= 3)} /> : null}
+
+        <div className="mt-4 overflow-hidden rounded-sm border border-border bg-card ">
           <div className="hidden grid-cols-[3.5rem_minmax(0,1fr)_7rem_12rem_7rem] gap-4 border-b border-border bg-background/40 px-5 py-3 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-muted-foreground md:grid">
             <span>Rank</span>
             <span>Athlete</span>
@@ -234,13 +236,32 @@ function LeaderboardsPage() {
 
 function Stat({ label, value, icon: Icon }: { label: string; value: string; icon: LucideIcon }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
+    <div className="border-r border-border px-3 last:border-r-0 sm:px-4">
       <dt className="flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground sm:text-xs">
         <Icon className="size-3.5 shrink-0 text-primary-glow" aria-hidden />
         <span className="leading-tight">{label}</span>
       </dt>
       <dd className="mt-2 font-display text-3xl font-extrabold tabular-nums leading-none sm:text-4xl">{value}</dd>
     </div>
+  );
+}
+
+function RankingPodium({ rows }: { rows: LeaderboardRow[] }) {
+  return (
+    <section aria-label="Leading positions" className="mt-5">
+      <p className="sport-label mb-2 text-muted-foreground">The front runners</p>
+      <ol className="grid grid-cols-3 gap-2 sm:gap-4">
+        {rows.map((row) => (
+          <li key={row.athlete.id} className={cn("min-w-0 border-t-2 border-primary-glow bg-card px-3 py-4 sm:p-5", row.rank === 1 && "podium-leader bg-gold/10")}>
+            <p className={cn("broadcast-rank font-display text-4xl font-extrabold leading-none sm:text-5xl", row.rank === 1 ? "text-gold" : "text-muted-foreground")}>{row.sharedRank ? "=" : ""}{String(row.rank).padStart(2, "0")}</p>
+            <Link to="/athletes/$athleteId" params={{ athleteId: row.athlete.id }} className="mt-4 block break-words font-display text-xl font-bold leading-tight underline-offset-4 hover:underline sm:text-3xl">{row.athlete.name}</Link>
+            <p className="mt-1 break-words text-xs text-muted-foreground">{CLUB_NAME[row.athlete.club]}</p>
+            <p className="mt-4 border-t border-border pt-3 font-display text-4xl font-extrabold tabular-nums leading-none sm:text-5xl">{fmt(row.points)}</p>
+            <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">Points</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -259,16 +280,16 @@ function PeriodControls({
 }) {
   if (view === "overall") {
     return (
-      <div className="mt-4 flex items-start gap-2 rounded-xl border border-border bg-background/40 px-3 py-3 text-sm text-muted-foreground">
+      <div className="mt-4 flex items-start gap-2 rounded-sm border border-border bg-background/40 px-3 py-3 text-sm text-muted-foreground">
         <Trophy className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
         <p>Full challenge standings · 1–31 January 2027 · Europe/London</p>
       </div>
     );
   }
 
-  const inputClass = "mt-1.5 h-11 w-full rounded-lg border border-input bg-background/70 px-3 text-sm font-semibold text-foreground outline-hidden focus:ring-2 focus:ring-ring sm:w-auto";
+  const inputClass = "mt-1.5 h-11 w-full rounded-sm border border-input bg-background/70 px-3 text-sm font-semibold text-foreground outline-hidden focus:ring-2 focus:ring-ring sm:w-auto";
   return (
-    <div className="mt-4 flex flex-col gap-3 rounded-xl border border-border bg-background/40 p-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mt-4 flex flex-col gap-3 rounded-sm border border-border bg-background/40 p-3 sm:flex-row sm:items-end sm:justify-between">
       <label className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
         {view === "daily" ? "Day" : view === "weekly" ? "Week containing" : "Month"}
         {view === "daily" ? (
@@ -333,7 +354,7 @@ function LeaderboardItem({ row, category }: { row: LeaderboardRow; category: Lea
         </div>
 
         <div className="flex min-w-0 items-center gap-3">
-          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full font-display text-lg font-bold", first ? "bg-gold-gradient text-gold-foreground" : "bg-accent text-accent-foreground")} aria-hidden>
+          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-sm font-display text-lg font-bold", first ? "bg-gold-gradient text-gold-foreground" : "bg-accent text-accent-foreground")} aria-hidden>
             {initials(row.athlete.name)}
           </span>
           <div className="min-w-0">
@@ -399,11 +420,11 @@ function ActivityTotals({ row, category }: { row: LeaderboardRow; category: Lead
 
 function TieRules() {
   return (
-    <section aria-labelledby="tie-rules-heading" className="mt-6 grid gap-4 rounded-2xl border border-border bg-card p-5 shadow-card lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+    <section aria-labelledby="tie-rules-heading" className="mt-6 grid gap-4 rounded-sm border border-border bg-card p-5  lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
       <div>
         <div className="flex items-center gap-2">
           <Info className="size-5 shrink-0 text-primary-glow" aria-hidden />
-          <h2 id="tie-rules-heading" className="font-display text-2xl font-extrabold uppercase italic">How ties are settled</h2>
+          <h2 id="tie-rules-heading" className="font-display text-2xl font-extrabold uppercase">How ties are settled</h2>
         </div>
         <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
           <li><strong className="text-foreground">Daily scoring:</strong> equal performances share the higher F1 points; the next rank is skipped.</li>
@@ -414,7 +435,7 @@ function TieRules() {
       </div>
       <div className="flex flex-wrap gap-1.5 lg:max-w-xs lg:justify-end" aria-label="F1 points for the top ten">
         {POINTS_SCALE.map((points, index) => (
-          <span key={points} className={cn("rounded-lg border px-2 py-1.5 text-center", index === 0 ? "border-gold/50 bg-gold/10 text-gold" : "border-border bg-background/40")}>
+          <span key={points} className={cn("rounded-sm border px-2 py-1.5 text-center", index === 0 ? "border-gold/50 bg-gold/10 text-gold" : "border-border bg-background/40")}>
             <span className="block text-[0.55rem] font-bold uppercase text-muted-foreground">P{index + 1}</span>
             <span className="font-display text-xl font-extrabold leading-none">{points}</span>
           </span>

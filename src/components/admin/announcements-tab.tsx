@@ -95,12 +95,12 @@ export function AnnouncementsTab() {
         <LoadState pending={list.isPending} failed={list.isError} />
         {list.data && list.data.announcements.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nothing written yet.</p> : null}
         {list.data && list.data.announcements.length > 0 ? (
-          <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
+          <ul className="mt-4 divide-y divide-border rounded-sm border border-border">
             {list.data.announcements.map((item) => (
               <li key={item.id} data-testid="admin-announcement" className="px-3 py-3">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                   <p className="min-w-0 truncate font-bold">{item.title}</p>
-                  <span className={cn("rounded-full px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider", item.published ? "bg-success/15 text-success" : "bg-muted text-muted-foreground")}>
+                  <span className={cn("rounded-sm px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider", item.published ? "bg-success/15 text-success" : "bg-muted text-muted-foreground")}>
                     {item.published ? "Published" : "Hidden"}
                   </span>
                 </div>

@@ -27,10 +27,10 @@ function LogPage() {
   const me = useQuery({ queryKey: ["log", "me"], queryFn: () => loadMe() });
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-5 sm:py-8">
+    <main className="mx-auto max-w-2xl px-4 py-5 sm:py-8">
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary-glow">Your daily numbers</p>
-        <h1 className="mt-1 font-display text-5xl font-extrabold uppercase italic leading-none sm:text-6xl">
+        <h1 className="mt-1 font-display text-5xl font-extrabold uppercase leading-none sm:text-6xl">
           Log activity<span className="text-gold">.</span>
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
@@ -40,9 +40,9 @@ function LogPage() {
 
       <div className="mt-6">
         {me.isPending ? (
-          <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">Loading…</p>
+          <p className="rounded-sm border border-border bg-card p-5 text-sm text-muted-foreground">Loading…</p>
         ) : me.isError ? (
-          <div className="rounded-2xl border border-border bg-card p-5 text-sm">
+          <div className="rounded-sm border border-border bg-card p-5 text-sm">
             <p className="text-destructive">This page didn't load.</p>
             <button type="button" onClick={() => me.refetch()} className="mt-2 font-bold text-primary-glow underline">
               Try again

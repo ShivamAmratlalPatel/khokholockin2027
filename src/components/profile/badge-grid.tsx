@@ -68,25 +68,25 @@ function BadgeList({ badges, narrow }: { badges: Badge[]; narrow: boolean }) {
             data-testid="badge"
             data-earned={badge.earned}
             className={cn(
-              "flex flex-col items-center rounded-xl border p-3 text-center",
-              badge.earned ? "border-gold/40 bg-gold/10" : "border-border bg-background/40",
+              "flex flex-col items-center border-t-2 p-3 text-center",
+              badge.earned ? "border-gold bg-card" : "border-border bg-background/40",
             )}
           >
             <span
               className={cn(
-                "relative flex size-12 items-center justify-center rounded-full",
-                badge.earned ? "bg-gold-gradient text-gold-foreground shadow-gold" : "bg-muted text-muted-foreground",
+                "medal-patch relative flex size-16 items-center justify-center border border-gold/30",
+                badge.earned ? "bg-gold text-gold-foreground " : "bg-muted text-muted-foreground",
               )}
               aria-hidden
             >
               <Icon className="size-6" />
               {badge.earned ? null : (
-                <span className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full border border-border bg-card">
+                <span className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-sm border border-border bg-card">
                   <Lock className="size-3" />
                 </span>
               )}
             </span>
-            <p className={cn("mt-2 font-display text-lg font-extrabold uppercase italic leading-tight", badge.earned ? "text-gold" : "text-foreground")}>
+            <p className={cn("mt-2 font-display text-lg font-extrabold uppercase leading-tight", badge.earned ? "text-gold" : "text-foreground")}>
               {badge.name}
             </p>
             <p className="mt-1 text-xs leading-snug text-muted-foreground">{badge.description}</p>
@@ -98,8 +98,8 @@ function BadgeList({ badges, narrow }: { badges: Badge[]; narrow: boolean }) {
               <p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">{badge.note}</p>
             ) : (
               <div className="mt-2 w-full">
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-                  <div className="h-full rounded-full bg-primary-gradient" style={{ width: `${progress}%` }} />
+                <div className="h-1.5 overflow-hidden rounded-sm bg-muted" aria-hidden>
+                  <div className="h-full rounded-sm bg-primary-gradient" style={{ width: `${progress}%` }} />
                 </div>
                 <p className="mt-1 text-[0.65rem] font-semibold tabular-nums text-muted-foreground">
                   {compact(badge.current)} / {compact(badge.target)}

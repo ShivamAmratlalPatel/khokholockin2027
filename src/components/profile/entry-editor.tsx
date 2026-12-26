@@ -20,7 +20,7 @@ type Props = {
 export function EntryEditor({ athlete, day, onClose, onSaved }: Props) {
   return (
     <Dialog open={day !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl border-border bg-card p-5 sm:p-6">
+      <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-sm border-border bg-card p-5 sm:p-6">
         {day ? <EntryForm key={day.date} athlete={athlete} day={day} onClose={onClose} onSaved={onSaved} /> : null}
       </DialogContent>
     </Dialog>
@@ -62,7 +62,7 @@ function EntryForm({ athlete, day, onClose, onSaved }: Props & { day: ProfileDay
     <form onSubmit={submit} noValidate>
       <DialogHeader className="text-left">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-glow">{athlete.name}</p>
-        <DialogTitle className="font-display text-3xl font-extrabold uppercase italic leading-none">
+        <DialogTitle className="font-display text-3xl font-extrabold uppercase leading-none">
           {day.logged ? "Edit entry" : "Add entry"} · {label}
         </DialogTitle>
         <DialogDescription>
@@ -79,7 +79,7 @@ function EntryForm({ athlete, day, onClose, onSaved }: Props & { day: ProfileDay
           return (
             <div key={key}>
               <label htmlFor={id} className="flex items-center gap-2 text-sm font-bold">
-                <span className={cn("flex size-7 items-center justify-center rounded-lg", meta.tint, meta.text)} aria-hidden>
+                <span className={cn("flex size-7 items-center justify-center rounded-sm", meta.tint, meta.text)} aria-hidden>
                   <Icon className="size-4" />
                 </span>
                 {meta.field}
@@ -95,7 +95,7 @@ function EntryForm({ athlete, day, onClose, onSaved }: Props & { day: ProfileDay
                 aria-invalid={error ? true : undefined}
                 aria-describedby={`${id}-hint`}
                 className={cn(
-                  "mt-2 h-12 w-full rounded-lg border bg-background/70 px-3 font-display text-2xl font-bold tabular-nums text-foreground outline-hidden focus:ring-2 focus:ring-ring",
+                  "mt-2 h-12 w-full rounded-sm border bg-background/70 px-3 font-display text-2xl font-bold tabular-nums text-foreground outline-hidden focus:ring-2 focus:ring-ring",
                   error ? "border-destructive" : "border-input",
                 )}
               />
@@ -107,20 +107,20 @@ function EntryForm({ athlete, day, onClose, onSaved }: Props & { day: ProfileDay
         })}
       </div>
 
-      <p className="mt-5 flex items-start gap-2 rounded-lg border border-gold/30 bg-gold/10 p-3 text-xs text-gold">
+      <p className="mt-5 flex items-start gap-2 rounded-sm border border-gold/30 bg-gold/10 p-3 text-xs text-gold">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
         Preview only: changes update this page and the leaderboards straight away, but are not stored yet and reset when the page reloads.
       </p>
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
-        <button type="submit" className="h-12 rounded-full bg-gold-gradient px-6 text-sm font-bold text-gold-foreground shadow-gold sm:h-11">
+        <button type="submit" className="h-12 rounded-sm bg-gold-gradient px-6 text-sm font-bold text-gold-foreground  sm:h-11">
           Save entry
         </button>
-        <button type="button" onClick={onClose} className="h-12 rounded-full border border-border px-6 text-sm font-bold text-foreground hover:bg-accent sm:h-11">
+        <button type="button" onClick={onClose} className="h-12 rounded-sm border border-border px-6 text-sm font-bold text-foreground hover:bg-accent sm:h-11">
           Cancel
         </button>
         {day.logged ? (
-          <button type="button" onClick={remove} className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold text-destructive hover:bg-destructive/10 sm:mr-auto sm:h-11">
+          <button type="button" onClick={remove} className="inline-flex h-12 items-center justify-center gap-2 rounded-sm px-4 text-sm font-bold text-destructive hover:bg-destructive/10 sm:mr-auto sm:h-11">
             <Trash2 className="size-4" aria-hidden />
             Remove entry
           </button>

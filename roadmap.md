@@ -2,6 +2,14 @@
 
 Now: the database is complete with row level security everywhere, public read of approved participants / results / badges only, and no direct writes. Log activity saves results and recalculates stored awards. The organiser dashboard (/admin) has separate administrator sign-in and eight sections: statistics (month and day by day), participants (add with one-time passcode, edit, approve, deactivate, reset passcode, recalculate badges), results (filter by day and person, correct, delete), announcements (shown on the home page when published), export (CSV and .xlsx), Instagram story images (daily summary and cumulative live leaderboard), a weekly Instagram portrait post (weekly totals, category leaders and overall top three) and the audit log. Every admin action runs through asAdmin on the server. Backend email sign-up is switched off. Home, leaderboards, athlete list and profiles still show sample data; the profile edit form still changes the browser copy only.
 
+Current redesign:
+- [x] Shared identity, masthead and editorial homepage
+- [x] Rankings, roster, athlete profiles, charts and sporting badges
+- [x] Phone activity form and all eight organiser sections
+- [x] Desktop/phone checks, interaction tests and final presentation review
+
+The visual overhaul preserves existing data sources, scoring, authentication, server permissions, routes and downloads. All 42 tests passed; desktop and phone checks covered ranking filters, roster search, chart switching, participant sign-in controls and all eight signed-in organiser sections. Activity entry loading and day controls were checked with browser-only fixtures, without creating or changing saved results. Madrid 23 remains optional pending a licensed font file.
+
 Next:
 - [ ] Switch leaderboards, profiles and home to saved results (public read rules are ready); point the profile edit buttons at the saved-entry form
 - [ ] Replace the 38 sample participants with the real list (user said to keep sample names for now)

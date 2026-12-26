@@ -58,9 +58,9 @@ export const Route = createFileRoute("/athletes/$athleteId")({
 function AthleteNotFound() {
   return (
     <main className="mx-auto max-w-md px-4 py-20 text-center">
-      <h1 className="font-display text-4xl font-extrabold uppercase italic">Athlete not found</h1>
+      <h1 className="font-display text-4xl font-extrabold uppercase">Athlete not found</h1>
       <p className="mt-3 text-sm text-muted-foreground">That profile doesn't exist. Pick an athlete from the full list.</p>
-      <Link to="/athletes" className="mt-6 inline-flex h-11 items-center rounded-full bg-primary-gradient px-6 text-sm font-bold text-primary-foreground">
+      <Link to="/athletes" className="mt-6 inline-flex h-11 items-center rounded-sm bg-primary-gradient px-6 text-sm font-bold text-primary-foreground">
         All athletes
       </Link>
     </main>
@@ -71,14 +71,14 @@ function ProfileError({ reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <main className="mx-auto max-w-md px-4 py-20 text-center">
-      <h1 className="font-display text-4xl font-extrabold uppercase italic">This profile didn't load</h1>
+      <h1 className="font-display text-4xl font-extrabold uppercase">This profile didn't load</h1>
       <button
         type="button"
         onClick={() => {
           router.invalidate();
           reset();
         }}
-        className="mt-6 inline-flex h-11 items-center rounded-full bg-primary-gradient px-6 text-sm font-bold text-primary-foreground"
+        className="mt-6 inline-flex h-11 items-center rounded-sm bg-primary-gradient px-6 text-sm font-bold text-primary-foreground"
       >
         Try again
       </button>
@@ -135,14 +135,14 @@ function ProfilePage() {
         All athletes
       </Link>
 
-      <header className="relative mt-3 overflow-hidden rounded-3xl border border-border bg-hero p-5 shadow-card sm:p-8">
+      <header className="athlete-masthead relative mt-3 overflow-hidden rounded-sm border border-border bg-hero p-5  sm:p-8">
         <div className="pitch-lines pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div className="flex min-w-0 items-center gap-4">
             <span
               className={cn(
-                "flex size-16 shrink-0 items-center justify-center rounded-full font-display text-3xl font-extrabold sm:size-20 sm:text-4xl",
-                leader ? "bg-gold-gradient text-gold-foreground shadow-gold" : "bg-primary-gradient text-primary-foreground shadow-glow",
+                "medal-patch flex size-20 shrink-0 items-center justify-center rounded-sm font-display text-3xl font-extrabold sm:size-24 sm:text-4xl",
+                leader ? "bg-gold-gradient text-gold-foreground " : "bg-primary-gradient text-primary-foreground ",
               )}
               aria-hidden
             >
@@ -152,8 +152,8 @@ function ProfilePage() {
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary-glow">
                 {CLUB_NAME[athlete.club]} Kho Kho Club
               </p>
-              <h1 className="mt-1 font-display text-4xl font-extrabold uppercase italic leading-none sm:text-6xl">{athlete.name}</h1>
-              <span className="mt-2 inline-block rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-gold">
+              <h1 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none sm:text-6xl">{athlete.name}</h1>
+              <span className="mt-2 inline-block rounded-sm border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-gold">
                 Sample data
               </span>
             </div>
@@ -185,7 +185,7 @@ function ProfilePage() {
           <button
             type="button"
             onClick={() => setEditing(today.date)}
-            className="relative mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-gold-gradient px-5 text-sm font-bold text-gold-foreground shadow-gold"
+            className="relative mt-5 inline-flex h-11 items-center gap-2 rounded-sm bg-gold-gradient px-5 text-sm font-bold text-gold-foreground "
           >
             <Pencil className="size-4" aria-hidden />
             {today.logged ? "Edit today's entry" : "Add today's entry"}
@@ -194,7 +194,7 @@ function ProfilePage() {
       </header>
 
       <Section id="totals" eyebrow={`Through ${dayLabel(profile.through)}`} title="Cumulative totals">
-        <dl className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-6">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-y border-border py-5 sm:grid-cols-3 lg:grid-cols-6">
           {CATEGORY_KEYS.map((key) => {
             const meta = CATEGORY_META[key];
             return <Tile key={key} label={meta.label} value={fmt(profile.totals[key])} detail={meta.unit} icon={meta.icon} tone={meta.text} />;
@@ -214,7 +214,7 @@ function ProfilePage() {
                 <Link
                   to="/leaderboards"
                   search={{ view: "overall", category: item.key }}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary-glow/60"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-l-2 border-primary-glow bg-card p-4 transition-colors hover:border-primary-glow/60"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">{item.label}</span>
@@ -235,8 +235,8 @@ function ProfilePage() {
 
       <div className="grid gap-x-6 lg:grid-cols-2">
         <Section id="daily" eyebrow="Day by day" title="Daily performance">
-          <div className="rounded-2xl border border-border bg-card p-3 shadow-card sm:p-5">
-            <nav aria-label="Daily chart" className="grid grid-cols-4 gap-1 rounded-xl bg-background/70 p-1">
+          <div className="border-l border-border pl-3  sm:p-5">
+            <nav aria-label="Daily chart" className="grid grid-cols-4 gap-1 rounded-sm bg-background/70 p-1">
               {METRICS.map((item) => (
                 <Link
                   key={item.key}
@@ -247,8 +247,8 @@ function ProfilePage() {
                   resetScroll={false}
                   aria-current={metric === item.key ? "true" : undefined}
                   className={cn(
-                    "rounded-lg px-1 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground",
-                    metric === item.key && "bg-primary-gradient text-primary-foreground shadow-glow",
+                    "rounded-sm px-1 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground",
+                    metric === item.key && "bg-primary-gradient text-primary-foreground ",
                   )}
                 >
                   {item.label}
@@ -265,13 +265,13 @@ function ProfilePage() {
         </Section>
 
         <Section id="progress" eyebrow="January so far" title="Monthly progress">
-          <div className="rounded-2xl border border-border bg-card p-3 shadow-card sm:p-5">
+          <div className="border-l border-border pl-3  sm:p-5">
             <div className="flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
               <span>Day {profile.daysElapsed} of {CHALLENGE_DAYS}</span>
               <span>{Math.round((profile.daysElapsed / CHALLENGE_DAYS) * 100)}% complete</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <div className="h-full rounded-full bg-gold-gradient" style={{ width: `${(profile.daysElapsed / CHALLENGE_DAYS) * 100}%` }} />
+            <div className="mt-2 h-2 overflow-hidden rounded-sm bg-muted" aria-hidden>
+              <div className="h-full rounded-sm bg-gold-gradient" style={{ width: `${(profile.daysElapsed / CHALLENGE_DAYS) * 100}%` }} />
             </div>
             <figure className="mt-4" aria-label="Running points total across January">
               <ProgressChart days={profile.days} />
@@ -284,7 +284,7 @@ function ProfilePage() {
       <Section id="weeks" eyebrow="Monday – Sunday" title="Week by week">
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
           {profile.weeks.map((week, index) => (
-            <li key={week.week} className={cn("rounded-xl border border-border bg-card p-3 sm:p-4", !week.started && "opacity-50")}>
+            <li key={week.week} className={cn("border-l border-border pl-3 sm:p-4", !week.started && "opacity-50")}>
               <p className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">Week {index + 1}</p>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{week.label}</p>
               <p className="mt-2 font-display text-3xl font-extrabold tabular-nums leading-none">
@@ -301,7 +301,7 @@ function ProfilePage() {
 
       <div className="grid gap-x-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <Section id="calendar" eyebrow="Tap a day to edit" title="January calendar">
-          <div className="rounded-2xl border border-border bg-card p-3 shadow-card sm:p-5">
+          <div className="border-l border-border pl-3  sm:p-5">
             <ActivityCalendar days={profile.days} today={profile.through} onSelect={(day) => setEditing(day.date)} />
           </div>
         </Section>
@@ -319,7 +319,7 @@ function ProfilePage() {
 
       <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6">
         {notice ? (
-          <p className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-card px-4 py-2.5 text-sm font-bold text-foreground shadow-card">
+          <p className="inline-flex items-center gap-2 rounded-sm border border-success/40 bg-card px-4 py-2.5 text-sm font-bold text-foreground ">
             <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
             {notice}
           </p>
@@ -345,7 +345,7 @@ function Section({
   return (
     <section aria-labelledby={`${id}-heading`} className="mt-8">
       <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary-glow">{eyebrow}</p>
-      <h2 id={`${id}-heading`} className="mb-4 mt-1 flex items-center gap-2 font-display text-3xl font-extrabold uppercase italic leading-none sm:text-4xl">
+      <h2 id={`${id}-heading`} className="mb-4 mt-1 flex items-center gap-2 font-display text-3xl font-extrabold uppercase leading-none sm:text-4xl">
         {Icon ? <Icon className="size-7 shrink-0 text-gold" aria-hidden /> : null}
         {title}
       </h2>
@@ -356,7 +356,7 @@ function Section({
 
 function Tile({ label, value, detail, icon: Icon, tone }: { label: string; value: string; detail: string; icon: LucideIcon; tone: string }) {
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-card p-3 sm:p-4">
+    <div className="min-w-0 border-l border-border pl-3 sm:p-4">
       <dt className="flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
         <Icon className={cn("size-3.5 shrink-0", tone)} aria-hidden />
         <span className="truncate">{label}</span>

@@ -34,7 +34,7 @@ export function StatsTab() {
         <h2 id="daily-heading" className={heading}>Day by day</h2>
         {stats && stats.daily.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No results have been saved yet.</p> : null}
         {stats && stats.daily.length > 0 ? (
-          <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+          <div className="mt-4 overflow-x-auto rounded-sm border border-border">
             <table className="w-full min-w-[30rem] text-left text-sm">
               <thead className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
                 <tr>
@@ -66,9 +66,9 @@ export function StatsTab() {
 
 function Stat({ label, value, note, tone }: { label: string; value: string; note: string; tone?: string }) {
   return (
-    <div className="min-w-0 rounded-xl bg-background/50 p-3">
+    <div className="min-w-0 border-l-2 border-primary-glow py-2 pl-3">
       <dt className="truncate text-[0.65rem] font-bold uppercase tracking-wider text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-1 truncate font-display text-2xl font-extrabold leading-none", tone)}>{value}</dd>
+      <dd className={cn("mt-1 truncate font-display text-3xl font-extrabold leading-none", tone)}>{value}</dd>
       <dd className="mt-1 truncate text-xs text-muted-foreground">{note}</dd>
     </div>
   );

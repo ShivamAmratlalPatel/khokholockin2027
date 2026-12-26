@@ -80,7 +80,7 @@ export function ParticipantsTab() {
             <p className="mt-3 text-xs text-muted-foreground">
               {shown.length} of {list.length} shown
             </p>
-            <ul className="mt-2 divide-y divide-border rounded-xl border border-border">
+            <ul className="mt-2 divide-y divide-border rounded-sm border border-border">
               {shown.map((person) => (
                 <PersonRow
                   key={person.id}
@@ -107,7 +107,7 @@ export function ParticipantsTab() {
               For {issued?.name}. It is shown only now, so pass it on before closing. They must choose their own passcode when they first sign in.
             </DialogDescription>
           </DialogHeader>
-          <p data-testid="issued-passcode" className="mt-4 select-all rounded-xl border border-gold/50 bg-gold/10 p-4 text-center font-mono text-2xl font-bold tracking-widest text-gold">
+          <p data-testid="issued-passcode" className="mt-4 select-all rounded-sm border border-gold/50 bg-gold/10 p-4 text-center font-mono text-2xl font-bold tracking-widest text-gold">
             {issued?.passcode}
           </p>
           <button type="button" onClick={() => issued && navigator.clipboard?.writeText(issued.passcode)} className={cn(smallButton, "mt-4 w-full")}>
@@ -123,7 +123,7 @@ export function ParticipantsTab() {
 function PersonRow(props: { person: AdminParticipant; busy: boolean; onEdit: () => void; onReset: () => void; onApprove: () => void; onActive: () => void }) {
   const { person, busy } = props;
   const passcode = person.passcode === "own" ? "Own passcode" : person.passcode === "one-time" ? "One-time passcode" : "No passcode";
-  const pill = "rounded-full px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider";
+  const pill = "rounded-sm px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider";
   return (
     <li data-testid="admin-person" className="px-3 py-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">

@@ -74,105 +74,134 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-surface: var(--surface);
   --color-primary-glow: var(--primary-glow);
+  --color-brand-light-purple: var(--brand-light-purple);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
   --color-steps: var(--steps);
   --color-cardio: var(--cardio);
   --color-lifts: var(--lifts);
   --color-success: var(--success);
-  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --shadow-glow: 0 18px 50px -18px color-mix(in oklab, var(--primary) 70%, transparent);
-  --shadow-gold: 0 14px 36px -14px color-mix(in oklab, var(--gold) 65%, transparent);
-  --shadow-card: 0 20px 40px -28px oklch(0 0 0 / 80%);
+  --font-sans: "Antonio", "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Madrid 23", "Barlow Condensed", "Antonio", ui-sans-serif, system-ui, sans-serif;
+  --shadow-glow: none;
+  --shadow-gold: none;
+  --shadow-card: none;
 }
 
+/* Dark-only championship palette. */
 :root {
   color-scheme: dark;
-  --radius: 0.875rem;
-  --background: oklch(0.155 0.045 266);
-  --foreground: oklch(0.97 0.01 260);
-  --card: oklch(0.205 0.052 267);
-  --card-foreground: oklch(0.97 0.01 260);
-  --surface: oklch(0.25 0.058 268);
+  --radius: 0.2rem;
+  --background: oklch(0.2581766 0.0787451 262.9667);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.285 0.071 266);
+  --card-foreground: var(--foreground);
+  --surface: oklch(0.32 0.077 266);
   --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.56 0.235 292);
-  --primary-foreground: oklch(0.985 0.005 290);
-  --primary-glow: oklch(0.72 0.18 300);
-  --secondary: oklch(0.27 0.06 270);
-  --secondary-foreground: oklch(0.97 0.01 260);
-  --muted: oklch(0.25 0.05 268);
-  --muted-foreground: oklch(0.74 0.04 264);
-  --accent: oklch(0.31 0.09 282);
-  --accent-foreground: oklch(0.97 0.01 260);
-  --destructive: oklch(0.68 0.2 22);
-  --destructive-foreground: oklch(0.985 0.005 290);
-  --gold: oklch(0.83 0.15 86);
-  --gold-foreground: oklch(0.2 0.045 266);
-  --steps: oklch(0.82 0.13 212);
-  --cardio: oklch(0.74 0.18 355);
-  --lifts: oklch(0.76 0.15 300);
-  --success: oklch(0.8 0.17 155);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.72 0.18 300);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.4263924 0.1634251 283.4536);
+  --primary-foreground: var(--foreground);
+  --brand-light-purple: oklch(0.5655826 0.1399553 291.1501);
+  --primary-glow: oklch(0.72 0.095 291.1501);
+  --secondary: oklch(0.31 0.073 266);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.31 0.06 266);
+  --muted-foreground: oklch(0.79 0.026 268);
+  --accent: oklch(0.37 0.092 278);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.76 0.135 23);
+  --destructive-foreground: oklch(0.2 0.05 266);
+  --gold: oklch(0.8585534 0.0788739 93.1337);
+  --gold-foreground: var(--background);
+  --steps: oklch(0.85 0.049 260);
+  --cardio: oklch(0.75 0.107 293);
+  --lifts: var(--gold);
+  --success: oklch(0.82 0.105 159);
+  --border: oklch(1 0 0 / 17%);
+  --input: oklch(1 0 0 / 32%);
+  --ring: var(--gold);
   --chart-1: var(--steps);
   --chart-2: var(--cardio);
   --chart-3: var(--lifts);
   --chart-4: var(--gold);
-  --chart-5: var(--primary);
+  --chart-5: var(--primary-glow);
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-primary-foreground: var(--foreground);
   --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --gradient-hero:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--primary) 55%, transparent), transparent 60%),
-    radial-gradient(90% 80% at 0% 100%, color-mix(in oklab, var(--cardio) 16%, transparent), transparent 60%),
-    linear-gradient(160deg, oklch(0.24 0.075 272), oklch(0.17 0.05 266));
-  --gradient-gold: linear-gradient(135deg, oklch(0.9 0.13 92), oklch(0.76 0.16 75));
-  --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-glow));
 }
 
 @layer base {
-  * {
-    border-color: var(--color-border);
-  }
-
+  * { border-color: var(--color-border); }
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  button, a { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+  ::selection { background: var(--gold); color: var(--background); }
+  h1, h2, h3 { text-wrap: balance; }
 }
 
-@utility bg-hero {
-  background-image: var(--gradient-hero);
-}
-
-@utility bg-gold-gradient {
-  background-image: var(--gradient-gold);
-}
-
-@utility bg-primary-gradient {
-  background-image: var(--gradient-primary);
-}
-
-@utility text-gold-gradient {
-  background-image: var(--gradient-gold);
-  background-clip: text;
-  color: transparent;
-}
-
+/* Preserve existing semantic utility names for unchanged controls. */
+@utility bg-hero { background-color: var(--card); }
+@utility bg-gold-gradient { background-color: var(--gold); }
+@utility bg-primary-gradient { background-color: var(--primary); }
+@utility text-gold-gradient { color: var(--gold); }
 @utility pitch-lines {
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 5%) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 5%) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse at 80% 10%, black, transparent 70%);
+  background-image: linear-gradient(to right, var(--border) 1px, transparent 1px);
+  background-size: 80px 100%;
+  opacity: 0.16;
+}
+@utility sport-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+@utility sport-panel {
+  border-top: 2px solid var(--border);
+  background: var(--card);
+}
+@utility medal-patch {
+  clip-path: polygon(15% 0, 85% 0, 100% 15%, 100% 75%, 50% 100%, 0 75%, 0 15%);
+}
+.championship-hero {
+  position: relative;
+  border-top: 4px solid var(--gold);
+  background: var(--card);
+}
+.championship-hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 28%;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+.competition-title { font-stretch: condensed; letter-spacing: -0.025em; }
+.broadcast-rank { letter-spacing: -0.045em; }
+.discipline-panel { border-top: 3px solid currentColor; }
+.podium-leader { border-top: 3px solid var(--gold); }
+.roster-entry { border-left: 3px solid var(--primary-glow); }
+.athlete-masthead { border-left: 5px solid var(--gold); }
+.save-confirmation { animation: confirm-in 180ms ease-out; }
+@keyframes confirm-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) {
+  .championship-hero::after { display: none; }
+  main > header h1 { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

@@ -5,15 +5,15 @@ import { LONDON_TIME_ZONE } from "@/lib/leaderboards";
 import { cn } from "@/lib/utils";
 
 export const inputClass =
-  "h-12 w-full rounded-lg border border-input bg-background/70 px-3 text-base font-semibold text-foreground outline-hidden placeholder:text-muted-foreground focus:ring-2 focus:ring-ring";
-export const card = "rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6";
+  "h-12 w-full rounded-sm border border-input bg-background/70 px-3 text-base font-semibold text-foreground outline-hidden placeholder:text-muted-foreground focus:ring-2 focus:ring-ring";
+export const card = "sport-panel rounded-sm border border-border bg-card p-4 sm:p-6";
 export const smallButton =
-  "inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border px-4 text-sm font-bold hover:bg-accent disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm border border-border px-4 text-sm font-bold hover:bg-accent disabled:opacity-50";
 export const dangerButton = cn(smallButton, "border-destructive/50 text-destructive hover:bg-destructive/15");
 export const goldButton =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gold-gradient px-6 text-sm font-bold text-gold-foreground shadow-gold disabled:opacity-60";
-export const heading = "font-display text-3xl font-extrabold uppercase italic leading-none";
-export const dialogClass = "w-[calc(100%-1.5rem)] rounded-2xl border-border bg-card p-5 sm:p-6";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-gold-gradient px-6 text-sm font-bold text-gold-foreground  disabled:opacity-60";
+export const heading = "font-display text-3xl font-extrabold uppercase leading-none";
+export const dialogClass = "w-[calc(100%-1.5rem)] rounded-sm border-border bg-card p-5 sm:p-6";
 
 const whenFormat = new Intl.DateTimeFormat("en-GB", { timeZone: LONDON_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 export const when = (iso: string) => whenFormat.format(new Date(iso));
@@ -43,7 +43,7 @@ export function useNotice() {
 export function Notice({ message }: { message: string | null }) {
   return (
     <div role="status" aria-live="polite">
-      {message ? <p className="rounded-xl border border-border bg-background/40 px-4 py-3 text-sm font-semibold">{message}</p> : null}
+      {message ? <p className="rounded-sm border border-border bg-background/40 px-4 py-3 text-sm font-semibold">{message}</p> : null}
     </div>
   );
 }
@@ -95,7 +95,7 @@ export function ClubPicker({ value, onChange }: { value: "MCR" | "LEI"; onChange
   return (
     <fieldset>
       <legend className="text-sm font-bold">Club</legend>
-      <div className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-background/70 p-1">
+      <div className="mt-2 grid grid-cols-2 gap-1 rounded-sm bg-background/70 p-1">
         {(["MCR", "LEI"] as const).map((key) => (
           <button
             key={key}

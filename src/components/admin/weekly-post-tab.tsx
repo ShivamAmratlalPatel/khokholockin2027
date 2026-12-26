@@ -103,7 +103,7 @@ export function WeeklyPostTab({ date, onDate }: { date: string; onDate: (date: s
 
       {prepared ? (
         <section className={cn(card, "min-w-0")} aria-label="Weekly post preview">
-          <h3 className="font-display text-2xl font-extrabold uppercase italic">
+          <h3 className="font-display text-2xl font-extrabold uppercase">
             Instagram post preview
           </h3>
           <img
@@ -112,7 +112,7 @@ export function WeeklyPostTab({ date, onDate }: { date: string; onDate: (date: s
             width={1080}
             height={1350}
             loading="lazy"
-            className="mx-auto mt-3 aspect-[4/5] w-full max-w-lg rounded-xl border border-border object-contain"
+            className="mx-auto mt-3 aspect-[4/5] w-full max-w-lg rounded-sm border border-border object-contain"
           />
           <button
             type="button"

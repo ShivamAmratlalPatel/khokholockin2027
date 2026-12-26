@@ -39,7 +39,7 @@ export function ActivityCalendar({
               onClick={() => onSelect(day)}
               aria-label={`${dayLabel(day.date)}: ${status}${day.future ? "" : ". Edit entry"}`}
               className={cn(
-                "flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border text-center transition-colors",
+                "flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-sm border text-center transition-colors",
                 day.future && "border-transparent bg-background/30 text-muted-foreground/50",
                 !day.future && !day.logged && "border-dashed border-border bg-background/40 text-muted-foreground hover:border-primary-glow/60",
                 day.logged && !won && "border-transparent bg-accent text-foreground hover:bg-primary/40",
@@ -50,7 +50,7 @@ export function ActivityCalendar({
               <span className="font-display text-lg font-extrabold leading-none sm:text-xl">{day.day}</span>
               <span className="flex h-1.5 gap-0.5" aria-hidden>
                 {CATEGORY_KEYS.map((key) =>
-                  day.values[key] > 0 ? <span key={key} className={cn("size-1.5 rounded-full", CATEGORY_META[key].dot)} /> : null,
+                  day.values[key] > 0 ? <span key={key} className={cn("size-1.5 rounded-sm", CATEGORY_META[key].dot)} /> : null,
                 )}
               </span>
               <span className="hidden text-[0.6rem] font-bold tabular-nums leading-none text-muted-foreground sm:block">
@@ -63,7 +63,7 @@ export function ActivityCalendar({
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
         {CATEGORY_KEYS.map((key) => (
           <li key={key} className="flex items-center gap-1.5">
-            <span className={cn("size-2 rounded-full", CATEGORY_META[key].dot)} aria-hidden />
+            <span className={cn("size-2 rounded-sm", CATEGORY_META[key].dot)} aria-hidden />
             {CATEGORY_META[key].label}
           </li>
         ))}

@@ -65,8 +65,8 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
 
   return (
     <div className="space-y-4">
-      <section aria-label="Signed in" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:p-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-gradient font-display text-xl font-bold text-primary-foreground" aria-hidden>
+      <section aria-label="Signed in" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border border-border bg-card p-3  sm:p-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-primary-gradient font-display text-xl font-bold text-primary-foreground" aria-hidden>
           {initials(participant.name)}
         </span>
         <div className="min-w-0">
@@ -77,27 +77,27 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
           type="button"
           onClick={() => signOutMutation.mutate()}
           disabled={signOutMutation.isPending}
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-bold hover:bg-accent"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm border border-border px-4 text-sm font-bold hover:bg-accent"
         >
           <LogOut className="size-4" aria-hidden />
           Sign out
         </button>
       </section>
 
-      <section aria-labelledby="day-heading" className="rounded-2xl border border-border bg-card p-3 shadow-card sm:p-5">
+      <section aria-labelledby="day-heading" className="rounded-sm border border-border bg-card p-3  sm:p-5">
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
           <button
             type="button"
             onClick={() => setDate(addDays(date, -1))}
             disabled={date <= MIN_DATE}
             aria-label="Previous day"
-            className="flex size-11 items-center justify-center rounded-full border border-border hover:bg-accent disabled:opacity-40"
+            className="flex size-11 items-center justify-center rounded-sm border border-border hover:bg-accent disabled:opacity-40"
           >
             <ChevronLeft className="size-5" aria-hidden />
           </button>
           <div className="min-w-0 text-center">
             <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-primary-glow">Day</p>
-            <h2 id="day-heading" data-testid="selected-day" className="truncate font-display text-3xl font-extrabold uppercase italic leading-none">
+            <h2 id="day-heading" data-testid="selected-day" className="truncate font-display text-3xl font-extrabold uppercase leading-none">
               {dayLabel(date)}
             </h2>
           </div>
@@ -106,7 +106,7 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
             onClick={() => setDate(addDays(date, 1))}
             disabled={date >= latest}
             aria-label="Next day"
-            className="flex size-11 items-center justify-center rounded-full border border-border hover:bg-accent disabled:opacity-40"
+            className="flex size-11 items-center justify-center rounded-sm border border-border hover:bg-accent disabled:opacity-40"
           >
             <ChevronRight className="size-5" aria-hidden />
           </button>
@@ -133,7 +133,7 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
                 aria-pressed={day === date}
                 aria-label={`${dayLabel(day)}${has ? ", entry saved" : closed ? ", not open yet" : ", no entry"}`}
                 className={cn(
-                  "relative flex h-11 items-center justify-center rounded-lg border font-display text-lg font-extrabold transition-colors",
+                  "relative flex h-11 items-center justify-center rounded-sm border font-display text-lg font-extrabold transition-colors",
                   closed && "border-transparent text-muted-foreground/40",
                   !closed && !has && "border-dashed border-border text-muted-foreground hover:border-primary-glow/60",
                   has && "border-transparent bg-accent text-foreground",
@@ -141,7 +141,7 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
                 )}
               >
                 {index + 1}
-                {has ? <span className="absolute bottom-1 size-1 rounded-full bg-success" aria-hidden /> : null}
+                {has ? <span className="absolute bottom-1 size-1 rounded-sm bg-success" aria-hidden /> : null}
               </button>
             );
           })}
@@ -154,9 +154,9 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
       </section>
 
       {entries.isPending ? (
-        <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">Loading your entries…</p>
+        <p className="rounded-sm border border-border bg-card p-5 text-sm text-muted-foreground">Loading your entries…</p>
       ) : entries.isError || signedOut ? (
-        <div className="rounded-2xl border border-border bg-card p-5 text-sm">
+        <div className="rounded-sm border border-border bg-card p-5 text-sm">
           <p className="text-destructive">{signedOut ? "You've been signed out. Sign in again to carry on." : "Your entries didn't load."}</p>
           <button
             type="button"
@@ -177,18 +177,18 @@ export function EntryForm({ participant }: { participant: LogParticipant }) {
       )}
 
       {unlocked.length > 0 ? (
-        <p role="status" data-testid="badge-unlocked" className="flex items-start gap-2 rounded-2xl border border-gold/50 bg-gold/15 p-4 text-sm font-bold text-gold">
+        <p role="status" data-testid="badge-unlocked" className="flex items-start gap-2 rounded-sm border border-gold/50 bg-gold/15 p-4 text-sm font-bold text-gold">
           <Award className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span>New {unlocked.length === 1 ? "badge" : "badges"} unlocked: {unlocked.join(", ")}</span>
         </p>
       ) : null}
 
       {badges.length > 0 ? (
-        <section aria-labelledby="my-badges-heading" className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
+        <section aria-labelledby="my-badges-heading" className="rounded-sm border border-border bg-card p-4  sm:p-6">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-glow">
             {badges.filter((badge) => badge.earned).length} of {badges.length} earned
           </p>
-          <h2 id="my-badges-heading" className="mb-4 mt-1 font-display text-3xl font-extrabold uppercase italic leading-none">Your badges</h2>
+          <h2 id="my-badges-heading" className="mb-4 mt-1 font-display text-3xl font-extrabold uppercase leading-none">Your badges</h2>
           <BadgeGrid badges={badges} narrow />
           <p className="mt-4 text-xs text-muted-foreground">Badges are worked out again every time a result is saved or changed.</p>
         </section>
@@ -249,11 +249,11 @@ function DayFields({
   };
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
+    <form onSubmit={submit} noValidate className="rounded-sm border border-border bg-card p-4  sm:p-6">
       <p
         data-testid="entry-status"
         className={cn(
-          "rounded-lg border px-3 py-2 text-xs font-semibold",
+          "rounded-sm border px-3 py-2 text-xs font-semibold",
           entry ? "border-success/40 bg-success/10 text-success" : "border-border bg-background/40 text-muted-foreground",
         )}
       >
@@ -270,8 +270,8 @@ function DayFields({
           const id = `log-${key}`;
           return (
             <div key={key}>
-              <label htmlFor={id} className="flex items-center gap-2 text-sm font-bold">
-                <span className={cn("flex size-7 items-center justify-center rounded-lg", meta.tint, meta.text)} aria-hidden>
+              <label htmlFor={id} className="flex items-center gap-2 font-display text-xl font-bold">
+                <span className={cn("flex size-7 items-center justify-center rounded-sm", meta.tint, meta.text)} aria-hidden>
                   <Icon className="size-4" />
                 </span>
                 {meta.field}
@@ -292,7 +292,7 @@ function DayFields({
                 aria-invalid={error ? true : undefined}
                 aria-describedby={`${id}-hint`}
                 className={cn(
-                  "mt-2 h-14 w-full rounded-lg border bg-background/70 px-3 font-display text-3xl font-bold tabular-nums text-foreground outline-hidden focus:ring-2 focus:ring-ring",
+                  "mt-2 h-16 w-full rounded-sm border bg-background/70 px-4 font-display text-4xl font-bold tabular-nums text-foreground outline-hidden focus:ring-2 focus:ring-ring",
                   error ? "border-destructive" : "border-input",
                 )}
               />
@@ -307,7 +307,7 @@ function DayFields({
       {failure ? <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{failure}</p> : null}
       <div role="status" aria-live="polite">
         {saved && !failure ? (
-          <p className="mt-4 flex items-center gap-2 text-sm font-bold text-success">
+          <p className="save-confirmation mt-4 flex items-center gap-2 border-l-2 border-success pl-3 text-sm font-bold text-success">
             <CheckCircle2 className="size-4 shrink-0" aria-hidden />
             Saved for {dayLabel(date)}.
           </p>
@@ -317,7 +317,7 @@ function DayFields({
       <button
         type="submit"
         disabled={mutation.isPending}
-        className="mt-5 h-14 w-full rounded-full bg-gold-gradient px-6 text-base font-bold text-gold-foreground shadow-gold disabled:opacity-60"
+        className="mt-5 h-14 w-full uppercase tracking-wider rounded-sm bg-gold-gradient px-6 text-base font-bold text-gold-foreground  disabled:opacity-60"
       >
         {mutation.isPending ? "Saving…" : entry ? "Update entry" : "Save entry"}
       </button>

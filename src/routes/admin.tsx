@@ -57,10 +57,10 @@ function AdminPage() {
   const loadAdmin = useServerFn(getAdminFn);
   const admin = useQuery({ queryKey: ["admin", "me"], queryFn: () => loadAdmin() });
   return (
-    <main className="mx-auto max-w-4xl px-4 py-5 sm:py-8">
+    <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8">
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary-glow">Organisers only</p>
-        <h1 className="mt-1 font-display text-5xl font-extrabold uppercase italic leading-none sm:text-6xl">
+        <h1 className="mt-1 font-display text-5xl font-extrabold uppercase leading-none sm:text-6xl">
           Organiser area<span className="text-gold">.</span>
         </h1>
       </header>
@@ -113,7 +113,7 @@ function Dashboard({ username }: { username: string }) {
       </section>
 
       <nav aria-label="Organiser sections" className="-mx-4 overflow-x-auto px-4">
-        <ul className="flex w-max gap-1 rounded-full border border-border bg-card p-1">
+        <ul className="flex w-max gap-1 border-y border-border py-2">
           {TABS.map((item) => (
             <li key={item.key}>
               <Link
@@ -121,8 +121,8 @@ function Dashboard({ username }: { username: string }) {
                 search={{ tab: item.key }}
                 aria-current={tab === item.key ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-sm font-bold text-muted-foreground hover:text-foreground",
-                  tab === item.key && "bg-primary-gradient text-primary-foreground hover:text-primary-foreground",
+                  "inline-flex h-11 items-center whitespace-nowrap border-b-2 border-transparent px-4 text-sm font-bold text-muted-foreground hover:text-foreground",
+                  tab === item.key && "border-gold bg-card text-gold hover:text-gold",
                 )}
               >
                 {item.label}

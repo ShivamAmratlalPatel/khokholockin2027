@@ -72,7 +72,7 @@ export function ResultsTab({ filters, onFilters }: { filters: ResultFilters; onF
           <div>
             <p id="results-person-label" className="text-sm font-bold">Participant</p>
             <Select value={person ?? EVERYONE} onValueChange={(value) => onFilters({ date, person: value === EVERYONE ? undefined : value, page: 1 })}>
-              <SelectTrigger aria-labelledby="results-person-label" className="mt-2 h-12 rounded-lg border-input bg-background/70 text-base font-semibold">
+              <SelectTrigger aria-labelledby="results-person-label" className="mt-2 h-12 rounded-sm border-input bg-background/70 text-base font-semibold">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -94,9 +94,9 @@ export function ResultsTab({ filters, onFilters }: { filters: ResultFilters; onF
               {fmt(results.data.total)} {results.data.total === 1 ? "result" : "results"}
             </p>
             {results.data.results.length === 0 ? (
-              <p className="mt-2 rounded-xl border border-border px-3 py-6 text-center text-sm text-muted-foreground">No results match.</p>
+              <p className="mt-2 rounded-sm border border-border px-3 py-6 text-center text-sm text-muted-foreground">No results match.</p>
             ) : (
-              <ul className="mt-2 divide-y divide-border rounded-xl border border-border">
+              <ul className="mt-2 divide-y divide-border rounded-sm border border-border">
                 {results.data.results.map((row) => (
                   <li key={row.id} data-testid="admin-result" className="px-3 py-3">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
@@ -160,7 +160,7 @@ export function ResultsTab({ filters, onFilters }: { filters: ResultFilters; onF
 
 function Figure({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
-    <div className="rounded-lg bg-background/50 px-2.5 py-2">
+    <div className="rounded-sm bg-background/50 px-2.5 py-2">
       <dt className="text-[0.65rem] font-bold uppercase tracking-wider text-muted-foreground">{label}</dt>
       <dd className={cn("font-display text-xl font-extrabold leading-none", tone)}>{fmt(value)}</dd>
     </div>

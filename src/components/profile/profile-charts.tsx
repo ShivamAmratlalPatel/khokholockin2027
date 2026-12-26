@@ -13,7 +13,7 @@ type DailyRow = { day: number; date: string; value: number; points: number; rank
 
 function Bubble({ title, lines }: { title: string; lines: string[] }) {
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-card">
+    <div className="rounded-sm border border-border bg-popover px-3 py-2 text-xs ">
       <p className="font-bold text-foreground">{title}</p>
       {lines.map((line) => (
         <p key={line} className="mt-0.5 text-muted-foreground">{line}</p>
@@ -42,6 +42,7 @@ function DailyTooltip({
 export function DailyChart({ days, metric }: { days: ProfileDay[]; metric: ChartMetric }) {
   const color = metric === "points" ? "var(--primary-glow)" : CATEGORY_META[metric].color;
   const config: ChartConfig = { value: { label: metric, color } };
+  const unit = metric === "points" ? "Points" : CATEGORY_META[metric].unit;
   const rows: DailyRow[] = days.map((day) => ({
     day: day.day,
     date: day.date,
@@ -50,19 +51,20 @@ export function DailyChart({ days, metric }: { days: ProfileDay[]; metric: Chart
     rank: metric === "points" ? null : day.ranks[metric],
   }));
   return (
+    <div><p className="mb-1 text-xs uppercase tracking-wider text-muted-foreground">{unit}</p>
     <ChartContainer config={config} className="aspect-auto h-56 w-full sm:h-64">
-      <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="day" ticks={TICKS} tickLine={false} axisLine={false} tickMargin={6} />
-        <YAxis width={38} tickLine={false} axisLine={false} tickFormatter={(value: number) => compact(value)} />
+      <BarChart data={rows} margin={{ top: 24, right: 8, left: 0, bottom: 20 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 5" />
+        <XAxis dataKey="day" ticks={TICKS} tickLine={false} axisLine={false} tickMargin={6} label={{ value: "January day", position: "insideBottom", offset: -12, fill: "var(--muted-foreground)", fontSize: 11 }} />
+        <YAxis width={48} tickLine={false} axisLine={false} tickFormatter={(value: number) => compact(value)} />
         <ChartTooltip cursor={{ fill: "var(--accent)", opacity: 0.4 }} content={<DailyTooltip metric={metric} />} />
-        <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+        <Bar dataKey="value" radius={[1, 1, 0, 0]} isAnimationActive={false}>
           {rows.map((row) => (
             <Cell key={row.day} fill={row.rank === 1 ? "var(--gold)" : "var(--color-value)"} />
           ))}
         </Bar>
       </BarChart>
-    </ChartContainer>
+    </ChartContainer></div>
   );
 }
 
@@ -88,27 +90,28 @@ export function ProgressChart({ days }: { days: ProfileDay[] }) {
     total: day.future ? null : day.cumulativePoints,
   }));
   return (
+    <div><p className="mb-1 text-xs uppercase tracking-wider text-muted-foreground">Cumulative points</p>
     <ChartContainer config={config} className="aspect-auto h-56 w-full sm:h-64">
-      <AreaChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+      <AreaChart data={rows} margin={{ top: 24, right: 8, left: 0, bottom: 20 }}>
         <defs>
           <linearGradient id="progress-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-total)" stopOpacity={0.45} />
+            <stop offset="0%" stopColor="var(--color-total)" stopOpacity={0.16} />
             <stop offset="100%" stopColor="var(--color-total)" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="day" ticks={TICKS} tickLine={false} axisLine={false} tickMargin={6} />
-        <YAxis width={38} tickLine={false} axisLine={false} tickFormatter={(value: number) => compact(value)} />
+        <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 5" />
+        <XAxis dataKey="day" ticks={TICKS} tickLine={false} axisLine={false} tickMargin={6} label={{ value: "January day", position: "insideBottom", offset: -12, fill: "var(--muted-foreground)", fontSize: 11 }} />
+        <YAxis width={48} tickLine={false} axisLine={false} tickFormatter={(value: number) => compact(value)} />
         <ChartTooltip content={<ProgressTooltip />} />
         <Area
           dataKey="total"
           type="monotone"
           stroke="var(--color-total)"
-          strokeWidth={2.5}
+          strokeWidth={3}
           fill="url(#progress-fill)"
           isAnimationActive={false}
         />
       </AreaChart>
-    </ChartContainer>
+    </ChartContainer></div>
   );
 }
