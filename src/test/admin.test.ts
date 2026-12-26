@@ -33,6 +33,7 @@ describe("administrator actions are checked on the server", () => {
       import("@/lib/admin-results.server"),
       import("@/lib/admin-announcements.server"),
       import("@/lib/admin-story.server"),
+      import("@/lib/admin-weekly.server"),
     ]);
     const actions = modules.flatMap((module) => Object.entries(module));
     expect(actions.length).toBeGreaterThanOrEqual(16);

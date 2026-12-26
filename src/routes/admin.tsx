@@ -12,6 +12,7 @@ import { card, smallButton } from "@/components/admin/shared";
 import { AdminSignIn } from "@/components/admin/sign-in";
 import { StatsTab } from "@/components/admin/stats-tab";
 import { StoryTab } from "@/components/admin/story-tab";
+import { WeeklyPostTab } from "@/components/admin/weekly-post-tab";
 import { adminSignOutFn, getAdminFn } from "@/lib/admin.functions";
 import { defaultLogDate } from "@/lib/activity-log";
 import { normaliseDate } from "@/lib/leaderboards";
@@ -46,6 +47,7 @@ const TABS = [
   { key: "results", label: "Results" },
   { key: "news", label: "Announcements" },
   { key: "stories", label: "Stories" },
+  { key: "weekly", label: "Weekly post" },
   { key: "export", label: "Export" },
   { key: "audit", label: "Audit log" },
 ] as const;
@@ -143,6 +145,12 @@ function Dashboard({ username }: { username: string }) {
         <StoryTab
           date={search.date ? normaliseDate(search.date) : defaultLogDate(new Date())}
           onDate={(date) => navigate({ to: ".", search: { tab: "stories", date } })}
+        />
+      ) : null}
+      {tab === "weekly" ? (
+        <WeeklyPostTab
+          date={search.date ? normaliseDate(search.date) : defaultLogDate(new Date())}
+          onDate={(date) => navigate({ to: ".", search: { tab: "weekly", date } })}
         />
       ) : null}
       {tab === "export" ? <ExportTab /> : null}
