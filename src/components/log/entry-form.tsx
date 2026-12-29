@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Award, CheckCircle2, ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import { Award, CheckCircle2, ChevronLeft, ChevronRight, ImagePlus, LogOut, Trash2 } from "lucide-react";
 import { CATEGORY_META } from "@/components/category-meta";
 import { BadgeGrid } from "@/components/profile/badge-grid";
 import { GoogleConnectPanel } from "./google-auth";
@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { defaultLogDate, latestLoggableDate, type LogEntry, type LogParticipant } from "@/lib/activity-log";
 import { getMyEntriesFn, saveEntryFn, signOutFn } from "@/lib/activity-log.functions";
 import { ENTRY_LIMITS } from "@/lib/challenge";
+import { EVIDENCE_ACCEPT, validateEvidenceFile } from "@/lib/evidence";
 import { CLUB_NAME, dayLabel, fmt, initials } from "@/lib/format";
 import { LONDON_TIME_ZONE, MIN_DATE, addDays } from "@/lib/leaderboards";
 import type { CategoryKey } from "@/lib/placeholder-data";
@@ -222,14 +223,79 @@ function DayFields({
     lifts: entry ? String(entry.lifts) : "",
   });
   const [errors, setErrors] = useState<Partial<Record<CategoryKey, string>>>({});
+  const [evidenceErrors, setEvidenceErrors] = useState<Partial<Record<CategoryKey, string>>>({});
   const [failure, setFailure] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<Record<CategoryKey, File | null>>({
+    steps: null,
+    cardio: null,
+    lifts: null,
+  });
+  const [removed, setRemoved] = useState<Record<CategoryKey, boolean>>({
+    steps: false,
+    cardio: false,
+    lifts: false,
+  });
+  const [previews, setPreviews] = useState<Record<CategoryKey, string | null>>({
+    steps: entry?.evidence.steps ?? null,
+    cardio: entry?.evidence.cardio ?? null,
+    lifts: entry?.evidence.lifts ?? null,
+  });
+  const localUrls = useRef<Record<CategoryKey, string | null>>({
+    steps: null,
+    cardio: null,
+    lifts: null,
+  });
+  const fileInputs = useRef<Partial<Record<CategoryKey, HTMLInputElement | null>>>({});
+
+  useEffect(
+    () => () => {
+      for (const key of CATEGORY_KEYS) {
+        const url = localUrls.current[key];
+        if (url) URL.revokeObjectURL(url);
+      }
+    },
+    [],
+  );
+
+  const choosePhoto = (key: CategoryKey, file: File | undefined) => {
+    if (!file) return;
+    const problem = validateEvidenceFile(file);
+    if (problem) {
+      setEvidenceErrors((current) => ({ ...current, [key]: problem }));
+      return;
+    }
+    const previous = localUrls.current[key];
+    if (previous) URL.revokeObjectURL(previous);
+    const url = URL.createObjectURL(file);
+    localUrls.current[key] = url;
+    setPhotos((current) => ({ ...current, [key]: file }));
+    setRemoved((current) => ({ ...current, [key]: false }));
+    setPreviews((current) => ({ ...current, [key]: url }));
+    setEvidenceErrors((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    onSavedChange(false);
+  };
+
+  const removePhoto = (key: CategoryKey) => {
+    const previous = localUrls.current[key];
+    if (previous) URL.revokeObjectURL(previous);
+    localUrls.current[key] = null;
+    setPhotos((current) => ({ ...current, [key]: null }));
+    setRemoved((current) => ({ ...current, [key]: true }));
+    setPreviews((current) => ({ ...current, [key]: null }));
+    onSavedChange(false);
+  };
 
   const mutation = useMutation({
-    mutationFn: (input: { date: string; steps: number; cardio: number; lifts: number }) => saveEntry({ data: input }),
+    mutationFn: (form: FormData) => saveEntry({ data: form }),
     onSuccess: async (result) => {
       if (!result.ok) {
         setFailure(result.error);
         await queryClient.invalidateQueries({ queryKey: ["log", "me"] });
+        await queryClient.invalidateQueries({ queryKey: ["log", "entries"] });
         return;
       }
       onSavedChange(true);
@@ -251,16 +317,33 @@ function DayFields({
     setFailure(null);
     onSavedChange(false);
     if (Object.keys(found).length > 0) return;
-    mutation.mutate({ date, ...values });
+
+    const form = new FormData();
+    form.set("date", date);
+    form.set("steps", String(values.steps));
+    form.set("cardio", String(values.cardio));
+    form.set("lifts", String(values.lifts));
+    for (const key of CATEGORY_KEYS) {
+      const file = photos[key];
+      if (file) form.set(`${key}Evidence`, file, file.name);
+      if (removed[key] && !file) form.set(`remove-${key}`, "true");
+    }
+    mutation.mutate(form);
   };
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-sm border border-border bg-card p-4  sm:p-6">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="rounded-sm border border-border bg-card p-4  sm:p-6"
+    >
       <p
         data-testid="entry-status"
         className={cn(
           "rounded-sm border px-3 py-2 text-xs font-semibold",
-          entry ? "border-success/40 bg-success/10 text-success" : "border-border bg-background/40 text-muted-foreground",
+          entry
+            ? "border-success/40 bg-success/10 text-success"
+            : "border-border bg-background/40 text-muted-foreground",
         )}
       >
         {entry
@@ -273,11 +356,28 @@ function DayFields({
           const meta = CATEGORY_META[key];
           const Icon = meta.icon;
           const error = errors[key];
+          const evidenceError = evidenceErrors[key];
           const id = `log-${key}`;
+          const photoUrl = photos[key]
+            ? previews[key]
+            : removed[key]
+              ? null
+              : (entry?.evidence[key] ?? null);
+          const hasPhoto = photos[key] !== null || (entry?.evidence[key] != null && !removed[key]);
           return (
             <div key={key}>
-              <label htmlFor={id} className="flex items-center gap-2 font-display text-xl font-bold">
-                <span className={cn("flex size-7 items-center justify-center rounded-sm", meta.tint, meta.text)} aria-hidden>
+              <label
+                htmlFor={id}
+                className="flex items-center gap-2 font-display text-xl font-bold"
+              >
+                <span
+                  className={cn(
+                    "flex size-7 items-center justify-center rounded-sm",
+                    meta.tint,
+                    meta.text,
+                  )}
+                  aria-hidden
+                >
                   <Icon className="size-4" />
                 </span>
                 {meta.field}
@@ -302,15 +402,99 @@ function DayFields({
                   error ? "border-destructive" : "border-input",
                 )}
               />
-              <p id={`${id}-hint`} className={cn("mt-1 text-xs", error ? "font-semibold text-destructive" : "text-muted-foreground")}>
+              <p
+                id={`${id}-hint`}
+                className={cn(
+                  "mt-1 text-xs",
+                  error ? "font-semibold text-destructive" : "text-muted-foreground",
+                )}
+              >
                 {error ?? `Whole day total, up to ${fmt(ENTRY_LIMITS[key])} ${meta.unit}`}
               </p>
+
+              <div className="mt-3 border-l-2 border-border pl-3">
+                <input
+                  ref={(element) => {
+                    fileInputs.current[key] = element;
+                  }}
+                  id={`${id}-evidence`}
+                  type="file"
+                  accept={EVIDENCE_ACCEPT}
+                  aria-label={`${meta.field} evidence photo`}
+                  disabled={mutation.isPending}
+                  className="sr-only"
+                  onChange={(event) => {
+                    choosePhoto(key, event.target.files?.[0]);
+                    event.target.value = "";
+                  }}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`${hasPhoto ? "Replace" : "Add"} ${meta.field.toLowerCase()} evidence`}
+                    disabled={mutation.isPending}
+                    onClick={() => fileInputs.current[key]?.click()}
+                    className="inline-flex h-10 items-center gap-2 rounded-sm border border-border px-3 text-xs font-bold uppercase tracking-wider hover:bg-accent disabled:opacity-60"
+                  >
+                    <ImagePlus className="size-4" aria-hidden />
+                    {hasPhoto ? "Replace evidence" : "Add evidence"}
+                  </button>
+                  {photoUrl ? (
+                    <a
+                      href={photoUrl}
+                      aria-label={`View ${meta.field.toLowerCase()} evidence`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-10 items-center rounded-sm border border-border px-3 text-xs font-bold uppercase tracking-wider text-primary-glow hover:bg-accent"
+                    >
+                      View photo
+                    </a>
+                  ) : null}
+                  {hasPhoto ? (
+                    <button
+                      type="button"
+                      aria-label={`Remove ${meta.field.toLowerCase()} evidence`}
+                      disabled={mutation.isPending}
+                      onClick={() => removePhoto(key)}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-sm px-2 text-xs font-bold text-muted-foreground hover:text-destructive disabled:opacity-60"
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+                {photoUrl ? (
+                  <div className="mt-2 flex min-w-0 items-center gap-2">
+                    <img
+                      src={photoUrl}
+                      alt={`${meta.field} evidence preview`}
+                      className="size-12 shrink-0 rounded-sm border border-border object-cover"
+                    />
+                    <span className="min-w-0 truncate text-xs text-muted-foreground">
+                      {photos[key]?.name ?? "Evidence photo saved"}
+                    </span>
+                  </div>
+                ) : null}
+                <p
+                  id={`${id}-evidence-hint`}
+                  className={cn(
+                    "mt-2 text-xs",
+                    evidenceError ? "font-semibold text-destructive" : "text-muted-foreground",
+                  )}
+                >
+                  {evidenceError ?? "Optional · JPG, PNG, WebP or HEIC · up to 10 MB"}
+                </p>
+              </div>
             </div>
           );
         })}
       </div>
 
-      {failure ? <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{failure}</p> : null}
+      {failure ? (
+        <p role="alert" className="mt-4 text-sm font-semibold text-destructive">
+          {failure}
+        </p>
+      ) : null}
       <div role="status" aria-live="polite">
         {saved && !failure ? (
           <p className="save-confirmation mt-4 flex items-center gap-2 border-l-2 border-success pl-3 text-sm font-bold text-success">

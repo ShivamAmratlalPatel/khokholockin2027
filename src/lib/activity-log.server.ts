@@ -16,6 +16,17 @@ import { loadBadges, syncAchievementsQuietly } from "./achievements.server";
 import { BLOCKED, clearAttempts, takeAttempts } from "./attempts.server";
 import { hashPasscode, verifyPasscode } from "./passcode.server";
 import { isGoogleUser, type GoogleAuthResult, type GoogleUserLike } from "./google-auth";
+import {
+  EVIDENCE_CATEGORIES,
+  EVIDENCE_COLUMNS,
+  emptyEvidence,
+  type EvidenceChanges,
+  type EvidencePathRow,
+  type EvidenceUrls,
+  validateEvidenceFile,
+} from "./evidence";
+import { removeEvidence, signEvidence, uploadEvidenceFile } from "./evidence.server";
+import type { CategoryKey } from "./placeholder-data";
 
 type SessionData = { participantId?: string; version?: number };
 
@@ -203,14 +214,22 @@ export async function signOut(): Promise<void> {
   await session.clear();
 }
 
-const ENTRY_COLUMNS = "activity_date, steps, cardio_minutes, lifting_reps, updated_at";
-type EntryRow = { activity_date: string; steps: number; cardio_minutes: number; lifting_reps: number; updated_at: string };
-const toEntry = (row: EntryRow): LogEntry => ({
+const ENTRY_COLUMNS =
+  "activity_date, steps, cardio_minutes, lifting_reps, updated_at, steps_evidence_path, cardio_evidence_path, lifts_evidence_path";
+type EntryRow = EvidencePathRow & {
+  activity_date: string;
+  steps: number;
+  cardio_minutes: number;
+  lifting_reps: number;
+  updated_at: string;
+};
+const toEntry = (row: EntryRow, evidence: EvidenceUrls): LogEntry => ({
   date: row.activity_date,
   steps: row.steps,
   cardio: row.cardio_minutes,
   lifts: row.lifting_reps,
   updatedAt: row.updated_at,
+  evidence,
 });
 
 async function loadReady(): Promise<SignedIn | null> {
@@ -227,16 +246,70 @@ export async function getMyEntries(): Promise<EntriesResult> {
     .eq("participant_id", me.participant.id)
     .order("activity_date");
   if (error) throw new Error("Could not load entries.");
-  return { ok: true, entries: data.map(toEntry), badges: await loadBadges(me.participant.id) };
+  const [evidence, badges] = await Promise.all([signEvidence(data), loadBadges(me.participant.id)]);
+  return {
+    ok: true,
+    entries: data.map((row, index) => toEntry(row, evidence[index] ?? emptyEvidence())),
+    badges,
+  };
 }
 
-/** One row per person per day: saving a day that already has a row updates that row. */
-export async function saveEntry(input: EntryInput): Promise<SaveResult> {
+/** One row per person per day: saving a day that already has a row updates that row and its evidence. */
+export async function saveEntry(
+  input: EntryInput,
+  changes: EvidenceChanges = { files: {}, remove: {} },
+): Promise<SaveResult> {
   const me = await loadReady();
   if (!me) return { ok: false, error: SIGNED_OUT };
   if (input.date > latestLoggableDate(new Date())) {
     return { ok: false, error: "That day hasn't happened yet." };
   }
+
+  const existing = await supabaseAdmin
+    .from("activities")
+    .select(ENTRY_COLUMNS)
+    .eq("participant_id", me.participant.id)
+    .eq("activity_date", input.date)
+    .maybeSingle();
+  if (existing.error) throw new Error("Could not load the existing entry.");
+  const current = existing.data;
+  const nextPaths: Record<CategoryKey, string | null> = {
+    steps: current?.steps_evidence_path ?? null,
+    cardio: current?.cardio_evidence_path ?? null,
+    lifts: current?.lifts_evidence_path ?? null,
+  };
+
+  for (const key of EVIDENCE_CATEGORIES) {
+    const file = changes.files[key];
+    if (!file) continue;
+    const problem = validateEvidenceFile(file);
+    if (problem) return { ok: false, error: problem };
+  }
+
+  const uploaded: string[] = [];
+  const obsolete: string[] = [];
+  try {
+    for (const key of EVIDENCE_CATEGORIES) {
+      const file = changes.files[key];
+      const previous = current?.[EVIDENCE_COLUMNS[key]] ?? null;
+      if (file) {
+        const path = await uploadEvidenceFile(me.participant.id, input.date, key, file);
+        uploaded.push(path);
+        nextPaths[key] = path;
+        if (previous) obsolete.push(previous);
+      } else if (changes.remove[key] && previous) {
+        nextPaths[key] = null;
+        obsolete.push(previous);
+      }
+    }
+  } catch {
+    await removeEvidence(uploaded);
+    return {
+      ok: false,
+      error: "The evidence photos couldn't be uploaded. Check the images and try again.",
+    };
+  }
+
   const { data, error } = await supabaseAdmin
     .from("activities")
     .upsert(
@@ -246,14 +319,23 @@ export async function saveEntry(input: EntryInput): Promise<SaveResult> {
         steps: input.steps,
         cardio_minutes: input.cardio,
         lifting_reps: input.lifts,
+        steps_evidence_path: nextPaths.steps,
+        cardio_evidence_path: nextPaths.cardio,
+        lifts_evidence_path: nextPaths.lifts,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "participant_id,activity_date" },
     )
     .select(ENTRY_COLUMNS)
     .single();
-  if (error) throw new Error("Could not save the entry.");
+  if (error) {
+    await removeEvidence(uploaded);
+    throw new Error("Could not save the entry.");
+  }
+
+  await removeEvidence(obsolete);
   // Results changed, so everyone's stored awards are recalculated.
   await syncAchievementsQuietly();
-  return { ok: true, entry: toEntry(data) };
+  const evidence = await signEvidence([data]);
+  return { ok: true, entry: toEntry(data, evidence[0] ?? emptyEvidence()) };
 }

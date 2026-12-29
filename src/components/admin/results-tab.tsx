@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Pencil, Trash2 } from "lucide-react";
+import { Camera, Pencil, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ADMIN_PAGE_SIZE, correctResultSchema, type AdminResultRow, type ResultCorrection } from "@/lib/admin";
 import { adminCorrectResultFn, adminDeleteResultFn, adminParticipantsFn, adminResultsFn } from "@/lib/admin.functions";
 import { ENTRY_LIMITS } from "@/lib/challenge";
+import { EVIDENCE_CATEGORIES } from "@/lib/evidence";
 import { CLUB_NAME, dayLabel, fmt } from "@/lib/format";
 import { MAX_DATE, MIN_DATE, isDateKey } from "@/lib/leaderboards";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ import { card, dangerButton, dialogClass, heading, inputClass, LoadState, Notice
 
 export type ResultFilters = { date: string | undefined; person: string | undefined; page: number };
 const EVERYONE = "everyone";
+const EVIDENCE_LABELS = { steps: "Steps", cardio: "Cardio", lifts: "Lifting" } as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function ResultsTab({ filters, onFilters }: { filters: ResultFilters; onFilters: (next: ResultFilters) => void }) {
@@ -120,6 +122,26 @@ export function ResultsTab({ filters, onFilters }: { filters: ResultFilters; onF
                       <Figure label="Cardio min" value={row.cardio} tone="text-cardio" />
                       <Figure label="Reps" value={row.lifts} tone="text-lifts" />
                     </dl>
+                    {EVIDENCE_CATEGORIES.some((key) => row.evidence[key]) ? (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {EVIDENCE_CATEGORIES.map((key) => {
+                          const url = row.evidence[key];
+                          if (!url) return null;
+                          return (
+                            <a
+                              key={key}
+                              href={url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-sm border border-border px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-primary-glow hover:bg-accent"
+                            >
+                              <Camera className="size-3.5" aria-hidden />
+                              {EVIDENCE_LABELS[key]} photo
+                            </a>
+                          );
+                        })}
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>

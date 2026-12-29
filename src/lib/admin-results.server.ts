@@ -12,12 +12,14 @@ import {
 } from "./admin";
 import { asAdmin, audit } from "./admin-session.server";
 import type { Club } from "./placeholder-data";
+import { emptyEvidence } from "./evidence";
+import { removeEvidence, signEvidence } from "./evidence.server";
 
 // Saved results, statistics and exports. Every export runs inside asAdmin.
 
 const toClub = (club: string): Club => (club === "LEI" ? "LEI" : "MCR");
 const GONE = "That result no longer exists.";
-const COLUMNS = "id, participant_id, activity_date, steps, cardio_minutes, lifting_reps, updated_at, participants!inner(name, club)";
+const COLUMNS = "id, participant_id, activity_date, steps, cardio_minutes, lifting_reps, updated_at, steps_evidence_path, cardio_evidence_path, lifts_evidence_path, participants!inner(name, club)";
 
 export function adminResults(query: ResultsQuery): Promise<AdminResult<{ results: AdminResultRow[]; total: number }>> {
   return asAdmin(async () => {
@@ -30,10 +32,11 @@ export function adminResults(query: ResultsQuery): Promise<AdminResult<{ results
       .order("id")
       .range(from, from + ADMIN_PAGE_SIZE - 1);
     if (error) throw new Error("Could not load the results.");
+    const evidence = await signEvidence(data);
     return {
       ok: true,
       total: count ?? data.length,
-      results: data.map((row) => ({
+      results: data.map((row, index) => ({
         id: row.id,
         participantId: row.participant_id,
         name: row.participants.name,
@@ -43,6 +46,7 @@ export function adminResults(query: ResultsQuery): Promise<AdminResult<{ results
         cardio: row.cardio_minutes,
         lifts: row.lifting_reps,
         updatedAt: row.updated_at,
+        evidence: evidence[index] ?? emptyEvidence(),
       })),
     };
   });
@@ -81,6 +85,7 @@ export function adminDeleteResult(resultId: string): Promise<AdminResult> {
     if (!before) return { ok: false, error: GONE };
     const { error } = await supabaseAdmin.from("activities").delete().eq("id", resultId);
     if (error) throw new Error("Could not delete the result.");
+    await removeEvidence([before.steps_evidence_path, before.cardio_evidence_path, before.lifts_evidence_path]);
     // The deleted numbers stay in the log, so a mistake can be put right by hand.
     await audit(admin, "result.deleted", "result", resultId, {
       name: before.participants.name,

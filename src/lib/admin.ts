@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ENTRY_LIMITS } from "./challenge";
 import { MAX_DATE, MIN_DATE, isDateKey } from "./leaderboards";
 import type { Club } from "./placeholder-data";
+import type { EvidenceUrls } from "./evidence";
 
 export const ADMIN_PASSWORD_MIN = 12;
 export const ADMIN_PAGE_SIZE = 50;
@@ -36,6 +37,7 @@ export type AdminResultRow = {
   cardio: number;
   lifts: number;
   updatedAt: string;
+  evidence: EvidenceUrls;
 };
 export type DayStats = { date: string; submissions: number; steps: number; cardio: number; lifts: number };
 export type AdminStats = {

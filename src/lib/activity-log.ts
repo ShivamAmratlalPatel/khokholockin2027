@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ENTRY_LIMITS } from "./challenge";
+import { EVIDENCE_CATEGORIES, type EvidenceChanges, type EvidenceUrls } from "./evidence";
 import { MAX_DATE, MIN_DATE, getLondonDateKey, isDateKey } from "./leaderboards";
 import type { Club } from "./placeholder-data";
 import type { Badge } from "./profiles";
@@ -9,7 +10,7 @@ export const PASSCODE_MAX = 128;
 
 export type LogParticipant = { id: string; name: string; club: Club };
 export type LogMe = { participant: LogParticipant; mustChange: boolean; googleLinked: boolean };
-export type LogEntry = { date: string; steps: number; cardio: number; lifts: number; updatedAt: string };
+export type LogEntry = { date: string; steps: number; cardio: number; lifts: number; updatedAt: string; evidence: EvidenceUrls };
 
 export type SignInResult = { ok: true; mustChange: boolean } | { ok: false; error: string };
 export type ChangeResult = { ok: true } | { ok: false; error: string };
@@ -47,6 +48,36 @@ export const entryInputSchema = z.object({
   lifts: z.number().int().min(0).max(ENTRY_LIMITS.lifts),
 });
 export type EntryInput = z.infer<typeof entryInputSchema>;
+
+export type SaveEntryPayload = { input: EntryInput; evidence: EvidenceChanges };
+
+/** Accept the normal JSON payload and the multipart form used when evidence photos are attached. */
+export function parseEntrySubmission(data: unknown): SaveEntryPayload {
+  if (!(data instanceof FormData)) {
+    return { input: entryInputSchema.parse(data), evidence: { files: {}, remove: {} } };
+  }
+
+  const number = (key: string) => {
+    const value = data.get(key);
+    return typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
+  };
+  const input = entryInputSchema.parse({
+    date: data.get("date"),
+    steps: number("steps"),
+    cardio: number("cardio"),
+    lifts: number("lifts"),
+  });
+  const files: EvidenceChanges["files"] = {};
+  const remove: EvidenceChanges["remove"] = {};
+  for (const key of EVIDENCE_CATEGORIES) {
+    const value = data.get(`${key}Evidence`);
+    if (value instanceof File && value.size > 0) files[key] = value;
+    else if (value !== null && typeof value !== "string")
+      throw new Error("Evidence photos must be image files.");
+    if (data.get(`remove-${key}`) === "true") remove[key] = true;
+  }
+  return { input, evidence: { files, remove } };
+}
 
 export const signInSchema = z.object({
   participantId: z.string().uuid(),

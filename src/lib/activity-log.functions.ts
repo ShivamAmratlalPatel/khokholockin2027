@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { changePasscodeSchema, entryInputSchema, signInSchema } from "./activity-log";
+import { changePasscodeSchema, parseEntrySubmission, signInSchema } from "./activity-log";
 import {
   changePasscode,
   completeGoogleAuth,
@@ -41,5 +41,5 @@ export const signOutFn = createServerFn({ method: "POST" }).handler(async () => 
 export const getMyEntriesFn = createServerFn({ method: "GET" }).handler(async () => getMyEntries());
 
 export const saveEntryFn = createServerFn({ method: "POST" })
-  .inputValidator((data) => entryInputSchema.parse(data))
-  .handler(async ({ data }) => saveEntry(data));
+  .inputValidator((data) => parseEntrySubmission(data))
+  .handler(async ({ data }) => saveEntry(data.input, data.evidence));

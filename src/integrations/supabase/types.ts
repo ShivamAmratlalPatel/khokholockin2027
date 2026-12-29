@@ -54,33 +54,42 @@ export type Database = {
       activities: {
         Row: {
           activity_date: string
+          cardio_evidence_path: string | null
           cardio_minutes: number
           created_at: string
           id: string
           lifting_reps: number
+          lifts_evidence_path: string | null
           participant_id: string
           steps: number
+          steps_evidence_path: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           activity_date: string
+          cardio_evidence_path?: string | null
           cardio_minutes?: number
           created_at?: string
           id?: string
           lifting_reps?: number
+          lifts_evidence_path?: string | null
           participant_id: string
           steps?: number
+          steps_evidence_path?: string | null
           updated_at?: string
         }
         Update: {
           activity_date?: string
+          cardio_evidence_path?: string | null
           cardio_minutes?: number
           created_at?: string
           id?: string
           lifting_reps?: number
+          lifts_evidence_path?: string | null
           participant_id?: string
           steps?: number
+          steps_evidence_path?: string | null
           updated_at?: string
         }
         Relationships: [

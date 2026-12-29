@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changePasscodeSchema, defaultLogDate, entryInputSchema, latestLoggableDate } from "@/lib/activity-log";
+import { changePasscodeSchema, defaultLogDate, entryInputSchema, latestLoggableDate, parseEntrySubmission } from "@/lib/activity-log";
 
 describe("which days can be logged", () => {
   it("closes days that have not happened yet once the challenge is running", () => {
@@ -35,6 +35,22 @@ describe("what the server accepts", () => {
     expect(entryInputSchema.safeParse({ ...entry, cardio: 721 }).success).toBe(false);
     expect(entryInputSchema.safeParse({ ...entry, lifts: -1 }).success).toBe(false);
     expect(entryInputSchema.safeParse({ ...entry, lifts: 1.5 }).success).toBe(false);
+  });
+
+  it("keeps selected evidence photos and removal instructions with the entry", () => {
+    const form = new FormData();
+    form.set("date", entry.date);
+    form.set("steps", String(entry.steps));
+    form.set("cardio", String(entry.cardio));
+    form.set("lifts", String(entry.lifts));
+    form.set("stepsEvidence", new File(["proof"], "steps.png", { type: "image/png" }));
+    form.set("remove-cardio", "true");
+
+    const parsed = parseEntrySubmission(form);
+    expect(parsed.input).toEqual(entry);
+    expect(parsed.evidence.files.steps?.name).toBe("steps.png");
+    expect(parsed.evidence.remove.cardio).toBe(true);
+    expect(parsed.evidence.files.lifts).toBeUndefined();
   });
 
   it("needs a new passcode of at least 8 characters", () => {

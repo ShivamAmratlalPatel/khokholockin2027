@@ -36,6 +36,20 @@
       "when": 1798315910484,
       "tag": "0004_participant_google_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798574692201,
+      "tag": "0005_activity_evidence_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798574699998,
+      "tag": "0006_activity_evidence_storage_policy",
+      "breakpoints": true
     }
   ]
 }
