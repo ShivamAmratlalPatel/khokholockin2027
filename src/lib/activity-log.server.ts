@@ -25,7 +25,7 @@ import {
   type EvidenceUrls,
   validateEvidenceFile,
 } from "./evidence";
-import { removeEvidence, signEvidence, uploadEvidenceFile } from "./evidence.server";
+import { publicEvidenceUrls, removeEvidence, uploadEvidenceFile } from "./evidence.server";
 import type { CategoryKey } from "./placeholder-data";
 
 type SessionData = { participantId?: string; version?: number };
@@ -246,7 +246,8 @@ export async function getMyEntries(): Promise<EntriesResult> {
     .eq("participant_id", me.participant.id)
     .order("activity_date");
   if (error) throw new Error("Could not load entries.");
-  const [evidence, badges] = await Promise.all([signEvidence(data), loadBadges(me.participant.id)]);
+  const evidence = publicEvidenceUrls(data);
+  const badges = await loadBadges(me.participant.id);
   return {
     ok: true,
     entries: data.map((row, index) => toEntry(row, evidence[index] ?? emptyEvidence())),
@@ -336,6 +337,6 @@ export async function saveEntry(
   await removeEvidence(obsolete);
   // Results changed, so everyone's stored awards are recalculated.
   await syncAchievementsQuietly();
-  const evidence = await signEvidence([data]);
+  const evidence = publicEvidenceUrls([data]);
   return { ok: true, entry: toEntry(data, evidence[0] ?? emptyEvidence()) };
 }

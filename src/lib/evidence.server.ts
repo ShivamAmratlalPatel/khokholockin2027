@@ -10,28 +10,15 @@ import {
 } from "./evidence";
 import type { CategoryKey } from "./placeholder-data";
 
-const SIGNED_URL_SECONDS = 60 * 60;
-
-/** Evidence is private: only the participant's or an organiser's server-checked request gets a temporary link. */
-export async function signEvidence(rows: EvidencePathRow[]): Promise<EvidenceUrls[]> {
-  const paths = rows.flatMap((row) =>
-    EVIDENCE_CATEGORIES.map((key) => row[EVIDENCE_COLUMNS[key]]).filter(
-      (path): path is string => path !== null,
-    ),
-  );
-  if (paths.length === 0) return rows.map(() => emptyEvidence());
-
-  const { data, error } = await supabaseAdmin.storage
-    .from(EVIDENCE_BUCKET)
-    .createSignedUrls(paths, SIGNED_URL_SECONDS);
-  if (error) throw new Error("Could not open evidence photos.");
-  const urls = new Map(data.map((item) => [item.path, item.signedUrl]));
-
+/** The evidence bucket is public, so a saved photo opens from a plain link with no sign-in. */
+export function publicEvidenceUrls(rows: EvidencePathRow[]): EvidenceUrls[] {
   return rows.map((row) => {
     const evidence = emptyEvidence();
     for (const key of EVIDENCE_CATEGORIES) {
       const path = row[EVIDENCE_COLUMNS[key]];
-      evidence[key] = path ? (urls.get(path) ?? null) : null;
+      evidence[key] = path
+        ? supabaseAdmin.storage.from(EVIDENCE_BUCKET).getPublicUrl(path).data.publicUrl
+        : null;
     }
     return evidence;
   });

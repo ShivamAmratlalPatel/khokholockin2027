@@ -13,7 +13,7 @@ import {
 import { asAdmin, audit } from "./admin-session.server";
 import type { Club } from "./placeholder-data";
 import { emptyEvidence } from "./evidence";
-import { removeEvidence, signEvidence } from "./evidence.server";
+import { publicEvidenceUrls, removeEvidence } from "./evidence.server";
 
 // Saved results, statistics and exports. Every export runs inside asAdmin.
 
@@ -32,7 +32,7 @@ export function adminResults(query: ResultsQuery): Promise<AdminResult<{ results
       .order("id")
       .range(from, from + ADMIN_PAGE_SIZE - 1);
     if (error) throw new Error("Could not load the results.");
-    const evidence = await signEvidence(data);
+    const evidence = publicEvidenceUrls(data);
     return {
       ok: true,
       total: count ?? data.length,
