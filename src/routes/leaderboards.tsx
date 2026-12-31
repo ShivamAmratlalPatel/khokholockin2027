@@ -126,7 +126,7 @@ function LeaderboardsPage() {
           </p>
         </div>
         <span className="mt-3 inline-block border-l-2 border-gold pl-2 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:absolute sm:right-0 sm:top-0 sm:mt-1">
-          Sample data
+          Manchester roster
         </span>
       </header>
 
@@ -335,7 +335,7 @@ function getPeriodDescription(view: LeaderboardView, date: string, week: string,
   if (view === "daily") return formatLondonDate(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   if (view === "weekly") return `${formatWeekRange(week)} · Monday–Sunday`;
   if (view === "monthly") return formatLondonDate(`${month}-01`, { month: "long", year: "numeric" });
-  return "Cumulative F1 points across all sample days";
+  return "Cumulative F1 points across all challenge days";
 }
 
 function LeaderboardItem({ row, category }: { row: LeaderboardRow; category: LeaderboardCategory }) {

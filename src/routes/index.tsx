@@ -225,7 +225,7 @@ function QuickActions() {
 function SampleTag() {
   return (
     <span className="shrink-0 border-l-2 border-gold pl-2 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
-      Sample data
+      No submissions yet
     </span>
   );
 }
@@ -241,7 +241,7 @@ function DailyActivitySection() {
       <div className="grid gap-4 sm:grid-cols-3">
         {DAILY_ACTIVITY.map((item, index) => {
           const style = CATEGORY[item.key];
-          const peak = Math.max(...item.trend);
+          const peak = Math.max(1, ...item.trend);
           const up = item.change >= 0;
           return (
             <article key={item.key} className={cn("discipline-panel bg-card px-4 py-5 sm:px-5", style.text)}>
@@ -342,6 +342,7 @@ function TopFive() {
           </Link>
         }
       />
+      {TOP_FIVE.length === 0 ? <p className="border-y border-border py-6 text-sm text-muted-foreground">No points recorded yet.</p> : null}
       <ol className="grid grid-cols-3 gap-x-2 gap-y-0 sm:gap-x-3">
         {TOP_FIVE.map((row) => {
           const podium = row.rank <= 3;
@@ -396,6 +397,7 @@ function CategoryLeaders() {
   return (
     <section aria-label="Category leaders">
       <SectionHeading eyebrow="Setting the pace" title="Discipline leaders" />
+      {CATEGORY_LEADERS.length === 0 ? <p className="border-y border-border py-6 text-sm text-muted-foreground">No discipline leaders yet.</p> : null}
       <div className="divide-y divide-border">
         {CATEGORY_LEADERS.map((leader) => {
           const style = CATEGORY[leader.key];

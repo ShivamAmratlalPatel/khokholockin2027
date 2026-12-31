@@ -154,7 +154,7 @@ function ProfilePage() {
               </p>
               <h1 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none sm:text-6xl">{athlete.name}</h1>
               <span className="mt-2 inline-block rounded-sm border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-gold">
-                Sample data
+                Manchester roster
               </span>
             </div>
           </div>

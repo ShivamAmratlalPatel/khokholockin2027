@@ -1,10 +1,10 @@
-// Sample data for the dashboard design. Replaced by live data once activity logging is built.
+// Public roster and empty dashboard baseline. Never generate demonstration results for real participants.
 export type Club = "MCR" | "LEI";
 export type CategoryKey = "steps" | "cardio" | "lifts";
 
-export const SAMPLE_DAY = 12;
-export const SAMPLE_DATE_LABEL = "Tuesday 12 January";
-export const ATHLETE_COUNT = 38;
+export const SAMPLE_DAY = 1;
+export const SAMPLE_DATE_LABEL = "Friday 1 January";
+export const ATHLETE_COUNT = 26;
 
 export type Standing = {
   rank: number;
@@ -16,13 +16,7 @@ export type Standing = {
   todayPoints: number;
 };
 
-export const TOP_FIVE: Standing[] = [
-  { rank: 1, name: "Aarav Mehta", club: "MCR", points: 512, move: 0, todayPoints: 58 },
-  { rank: 2, name: "Priya Desai", club: "LEI", points: 498, move: 1, todayPoints: 61 },
-  { rank: 3, name: "Callum Hughes", club: "MCR", points: 471, move: -1, todayPoints: 43 },
-  { rank: 4, name: "Sana Iqbal", club: "LEI", points: 455, move: 2, todayPoints: 51 },
-  { rank: 5, name: "Rohan Kulkarni", club: "MCR", points: 437, move: 0, todayPoints: 40 },
-];
+export const TOP_FIVE: Standing[] = [];
 
 export type DailyActivity = {
   key: CategoryKey;
@@ -38,36 +32,9 @@ export type DailyActivity = {
 };
 
 export const DAILY_ACTIVITY: DailyActivity[] = [
-  {
-    key: "steps",
-    label: "Steps",
-    unit: "steps",
-    total: 412_860,
-    average: 13_318,
-    logged: 31,
-    change: 6,
-    trend: [351_200, 378_940, 402_310, 366_480, 395_720, 389_450, 412_860],
-  },
-  {
-    key: "cardio",
-    label: "Cardio",
-    unit: "min",
-    total: 1_845,
-    average: 59,
-    logged: 31,
-    change: -3,
-    trend: [1_520, 1_710, 1_640, 1_980, 1_760, 1_902, 1_845],
-  },
-  {
-    key: "lifts",
-    label: "Weights",
-    unit: "reps",
-    total: 9_420,
-    average: 304,
-    logged: 31,
-    change: 11,
-    trend: [7_150, 8_020, 7_640, 8_810, 8_230, 8_486, 9_420],
-  },
+  { key: "steps", label: "Steps", unit: "steps", total: 0, average: 0, logged: 0, change: 0, trend: [0, 0, 0, 0, 0, 0, 0] },
+  { key: "cardio", label: "Cardio", unit: "min", total: 0, average: 0, logged: 0, change: 0, trend: [0, 0, 0, 0, 0, 0, 0] },
+  { key: "lifts", label: "Weights", unit: "reps", total: 0, average: 0, logged: 0, change: 0, trend: [0, 0, 0, 0, 0, 0, 0] },
 ];
 
 export type CategoryLeader = {
@@ -81,11 +48,7 @@ export type CategoryLeader = {
   margin: number;
 };
 
-export const CATEGORY_LEADERS: CategoryLeader[] = [
-  { key: "steps", label: "Steps", name: "Priya Desai", club: "LEI", value: 24_310, unit: "steps", runnerUp: "Aarav Mehta", margin: 1_140 },
-  { key: "cardio", label: "Cardio", name: "Callum Hughes", club: "MCR", value: 110, unit: "min", runnerUp: "Sana Iqbal", margin: 15 },
-  { key: "lifts", label: "Weightlifting", name: "Rohan Kulkarni", club: "MCR", value: 720, unit: "reps", runnerUp: "Aarav Mehta", margin: 60 },
-];
+export const CATEGORY_LEADERS: CategoryLeader[] = [];
 
 export type SampleAthlete = {
   id: string;
@@ -100,43 +63,34 @@ export type SampleActivity = {
   value: number;
 };
 
-const ATHLETE_NAMES: ReadonlyArray<readonly [string, Club]> = [
-  ["Aarav Mehta", "MCR"], ["Priya Desai", "LEI"], ["Callum Hughes", "MCR"],
-  ["Sana Iqbal", "LEI"], ["Rohan Kulkarni", "MCR"], ["Maya Thompson", "LEI"],
-  ["Dev Patel", "MCR"], ["Amara Okafor", "LEI"], ["Ethan Williams", "MCR"],
-  ["Nisha Sharma", "LEI"], ["Oliver Brown", "MCR"], ["Zara Ahmed", "LEI"],
-  ["Arjun Singh", "MCR"], ["Freya Wilson", "LEI"], ["Kabir Shah", "MCR"],
-  ["Imogen Clarke", "LEI"], ["Vihaan Joshi", "MCR"], ["Jessica Taylor", "LEI"],
-  ["Aditya Rao", "MCR"], ["Chloe Evans", "LEI"], ["Reece Morgan", "MCR"],
-  ["Ananya Reddy", "LEI"], ["Harry Foster", "MCR"], ["Leila Hussein", "LEI"],
-  ["Dylan Price", "MCR"], ["Meera Nair", "LEI"], ["Joshua Bennett", "MCR"],
-  ["Sofia Khan", "LEI"], ["Ryan Cooper", "MCR"], ["Ishaan Verma", "LEI"],
-  ["Georgia Hall", "MCR"], ["Neel Chaudhary", "LEI"], ["Lucy Ward", "MCR"],
-  ["Arnav Kapoor", "LEI"], ["Bethany Reed", "MCR"], ["Kian Malhotra", "LEI"],
-  ["Samuel Turner", "MCR"], ["Tara Menon", "LEI"],
+// IDs match the approved Manchester participant records in Lovable Cloud.
+export const SAMPLE_ATHLETES: SampleAthlete[] = [
+  { id: "26709817-46f6-4819-a384-a1efd5f30325", name: "Arun", club: "MCR" },
+  { id: "157fae19-dcc3-4d2c-b5ef-a92a3e04f659", name: "Ankush", club: "MCR" },
+  { id: "da34ad50-a2b8-493b-981e-5476765e0cf3", name: "Arjun", club: "MCR" },
+  { id: "055c04f9-dc2d-40ff-a058-55e07fa79f3b", name: "Dillon", club: "MCR" },
+  { id: "7a4a3ae7-0dbb-4bf9-bc7d-5484fcf94a9f", name: "Deep", club: "MCR" },
+  { id: "93d9ca73-9304-4431-8b33-76d245e50c05", name: "Dev Shah", club: "MCR" },
+  { id: "d903363c-6c66-46ce-9ff8-abcba67489d5", name: "Dev Sharma", club: "MCR" },
+  { id: "c0df0772-9f07-40fe-bcbb-443663c03b37", name: "Jahnavi", club: "MCR" },
+  { id: "5a6e4188-54f3-410b-bd19-27311908b0f5", name: "Pashwa", club: "MCR" },
+  { id: "e2f3c7c7-6b12-488c-aeae-a8fef7e63684", name: "Rishaan", club: "MCR" },
+  { id: "1c05c170-22ac-44e7-9f3c-d64c4df1ae43", name: "Riyan", club: "MCR" },
+  { id: "ff878acf-4564-4c11-85d5-e912a53643c0", name: "Rohan", club: "MCR" },
+  { id: "e945efc0-41df-4ae5-aba5-5ff28660a460", name: "Sankar", club: "MCR" },
+  { id: "556fd7cb-fa9b-4611-975d-4cf203cb8264", name: "Vishakh", club: "MCR" },
+  { id: "7c584706-95d2-4e8f-9ab5-1fac731c1363", name: "Vishnu", club: "MCR" },
+  { id: "83b7bd71-7f56-4a2a-8c5a-b2e7082c2e02", name: "Dheer", club: "MCR" },
+  { id: "13671a91-975a-479d-8f91-a322bbd9af61", name: "Vraj", club: "MCR" },
+  { id: "bb6de93a-ba6e-44ad-ad18-05592fcc41df", name: "Amshuman", club: "MCR" },
+  { id: "2e969df8-22cb-474c-af95-e7b5f29e6c87", name: "Urav", club: "MCR" },
+  { id: "715ad272-cafc-4e01-a8ff-802ff42f5296", name: "Archit", club: "MCR" },
+  { id: "4873faa6-f3f6-4f95-97b8-2d49c3edca12", name: "Shayan", club: "MCR" },
+  { id: "4da1d3d7-f3ac-4480-a83e-8c5e08bd8709", name: "Dhrush", club: "MCR" },
+  { id: "c41b8a34-f453-424b-9946-8761fe3e7fbe", name: "Aaryan", club: "MCR" },
+  { id: "60bd8f66-2a66-4cb8-98e9-28bc59be37ff", name: "Aadi", club: "MCR" },
+  { id: "c7e43f70-40f5-4b4e-99a6-a35a465933ec", name: "Rishi", club: "MCR" },
+  { id: "71c1a43c-cdf7-49e4-86b9-70db21f74a42", name: "Shivam", club: "MCR" },
 ];
 
-export const SAMPLE_ATHLETES: SampleAthlete[] = ATHLETE_NAMES.map(([name, club], index) => ({
-  id: `athlete-${index + 1}`,
-  name,
-  club,
-}));
-
-// Deterministic sample entries: no randomness, and no data leaves the app.
-export const SAMPLE_ACTIVITIES: SampleActivity[] = SAMPLE_ATHLETES.flatMap((athlete, athleteIndex) => {
-  const entries: SampleActivity[] = [];
-  for (let day = 1; day <= SAMPLE_DAY; day += 1) {
-    if ((day + athleteIndex * 2) % 13 === 0) continue;
-    const date = `2027-01-${String(day).padStart(2, "0")}`;
-    const boost = Math.max(0, 5 - athleteIndex);
-    const steps = 6_500 + ((athleteIndex * 1_871 + day * 1_193 + athleteIndex * day * 71) % 15_500) + boost * 900;
-    const cardio = 25 + ((athleteIndex * 17 + day * 11 + athleteIndex * day * 5) % 85) + boost * 4;
-    const lifts = 120 + ((athleteIndex * 61 + day * 37 + athleteIndex * day * 13) % 560) + boost * 25;
-    entries.push(
-      { athleteId: athlete.id, date, category: "steps", value: steps },
-      { athleteId: athlete.id, date, category: "cardio", value: cardio },
-      { athleteId: athlete.id, date, category: "lifts", value: lifts },
-    );
-  }
-  return entries;
-});
+export const SAMPLE_ACTIVITIES: SampleActivity[] = [];

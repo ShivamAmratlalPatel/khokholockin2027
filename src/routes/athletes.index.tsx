@@ -67,11 +67,11 @@ function AthletesPage() {
             Athletes<span className="text-gold">.</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            {SAMPLE_ATHLETES.length} athletes across two clubs. Open a profile for totals, charts, calendar and badges.
+            {SAMPLE_ATHLETES.length} Manchester athletes. Open a profile for totals, charts, calendar and badges.
           </p>
         </div>
         <span className="mt-1 shrink-0 rounded-sm border border-gold/30 bg-gold/10 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-gold">
-          Sample data
+          Manchester roster
         </span>
       </header>
 
