@@ -10,6 +10,7 @@ import {
   Minus,
   type LucideIcon,
 } from "lucide-react";
+import { ActivityRules } from "@/components/activity-rules";
 import { Announcements, announcementsQuery } from "@/components/announcements";
 import { ClubLogos } from "@/components/club-logos";
 import { Countdown } from "@/components/countdown";
@@ -94,6 +95,9 @@ function Index() {
       <QuickActions />
       <div className="mt-8">
         <DailyActivitySection />
+      </div>
+      <div className="mt-10">
+        <ActivityRules />
       </div>
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <TopFive />

@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { EntryForm } from "@/components/log/entry-form";
@@ -37,6 +38,13 @@ function LogPage() {
         <p className="mt-3 text-sm text-muted-foreground">
           Steps, cardio minutes and weightlifting reps for any day in January. One entry per day: saving again updates it.
         </p>
+        <Link
+          to="/"
+          hash="rules"
+          className="mt-4 inline-flex min-h-10 items-center gap-2 border-l-2 border-gold pl-3 text-xs font-bold uppercase tracking-wider text-gold hover:text-foreground"
+        >
+          Read the activity rules <ArrowRight className="size-4" aria-hidden />
+        </Link>
       </header>
 
       <GoogleAuthBridge />
