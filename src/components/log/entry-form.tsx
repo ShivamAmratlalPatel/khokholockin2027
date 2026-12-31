@@ -6,7 +6,7 @@ import { CATEGORY_META } from "@/components/category-meta";
 import { BadgeGrid } from "@/components/profile/badge-grid";
 import { GoogleConnectPanel } from "./google-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { canEditEntryDate, defaultLogDate, latestChallengeDate, type LogEntry, type LogParticipant } from "@/lib/activity-log";
+import { canEditEntryDate, defaultLogDate, isFutureEntryDate, type LogEntry, type LogParticipant } from "@/lib/activity-log";
 import { getMyEntriesFn, saveEntryFn, signOutFn } from "@/lib/activity-log.functions";
 import { ENTRY_LIMITS } from "@/lib/challenge";
 import { EVIDENCE_ACCEPT, validateEvidenceFile } from "@/lib/evidence";
@@ -35,7 +35,7 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
   const loadEntries = useServerFn(getMyEntriesFn);
   const signOut = useServerFn(signOutFn);
   const [now] = useState(() => new Date());
-  const latest = latestChallengeDate(now);
+  const latest = defaultLogDate(now);
   const [date, setDate] = useState(() => defaultLogDate(now));
   const editable = canEditEntryDate(date, now);
   const [savedFor, setSavedFor] = useState<string | null>(null);
@@ -131,7 +131,7 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
           ))}
           {DAYS.map((day, index) => {
             const has = byDate.has(day);
-            const closed = day > latest;
+            const closed = isFutureEntryDate(day, now);
             const locked = !closed && !canEditEntryDate(day, now);
             return (
               <button
@@ -158,7 +158,7 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           {now.getTime() < Date.parse(`${MIN_DATE}T00:00:00Z`)
-            ? "Logging opens on 1 January. You can add or change today and yesterday only."
+            ? "Logging opens on 1 January. Future dates are locked."
             : "You can add or change today and yesterday only. Earlier days stay visible but are read-only."}
         </p>
       </section>

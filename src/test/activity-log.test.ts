@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEditEntryDate, changePasscodeSchema, defaultLogDate, entryInputSchema, latestChallengeDate, parseEntrySubmission } from "@/lib/activity-log";
+import { canEditEntryDate, changePasscodeSchema, defaultLogDate, entryInputSchema, isFutureEntryDate, latestChallengeDate, parseEntrySubmission } from "@/lib/activity-log";
 
 describe("challenge calendar bounds", () => {
   it("closes days that have not happened yet once the challenge is running", () => {
@@ -35,8 +35,18 @@ describe("participant editing window", () => {
     expect(canEditEntryDate("2027-01-31", new Date("2027-02-02T00:00:00Z"))).toBe(false);
   });
 
-  it("does not open participant logging before the challenge starts", () => {
-    expect(canEditEntryDate("2027-01-01", new Date("2026-12-31T23:59:59Z"))).toBe(false);
+  it("does not open participant logging or future calendar days before the challenge starts", () => {
+    const now = new Date("2026-12-31T23:59:59Z");
+    expect(isFutureEntryDate("2027-01-01", now)).toBe(true);
+    expect(isFutureEntryDate("2027-01-31", now)).toBe(true);
+    expect(canEditEntryDate("2027-01-01", now)).toBe(false);
+    expect(canEditEntryDate("2027-01-31", now)).toBe(false);
+  });
+
+  it("marks only later days as future once logging is open", () => {
+    const now = new Date("2027-01-12T10:00:00Z");
+    expect(isFutureEntryDate("2027-01-12", now)).toBe(false);
+    expect(isFutureEntryDate("2027-01-13", now)).toBe(true);
   });
 });
 

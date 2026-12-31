@@ -26,6 +26,11 @@ export function latestChallengeDate(now: Date): string {
   return today;
 }
 
+/** Future days are never open for participant editing, including before the challenge starts. */
+export function isFutureEntryDate(date: string, now: Date): boolean {
+  return isDateKey(date) && date > getLondonDateKey(now);
+}
+
 /**
  * Participants can edit only today and yesterday in London, clipped to January.
  * On 1 February this still allows 31 January until that day's deadline passes.
