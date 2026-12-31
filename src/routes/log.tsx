@@ -8,7 +8,7 @@ import { GoogleAuthBridge } from "@/components/log/google-auth";
 import { getMeFn } from "@/lib/activity-log.functions";
 
 const TITLE = "Log activity — KHO KHO LOCK IN 2027";
-const DESCRIPTION = "Pick your name, enter your passcode and record your steps, cardio minutes and weightlifting reps for any day in January.";
+const DESCRIPTION = "Record your steps, cardio minutes and weightlifting reps for today or yesterday, by the end of the following day.";
 
 export const Route = createFileRoute("/log")({
   head: () => ({
@@ -36,7 +36,7 @@ function LogPage() {
           Log activity<span className="text-gold">.</span>
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Steps, cardio minutes and weightlifting reps for any day in January. One entry per day: saving again updates it.
+          Log today or yesterday only. Activity must be saved by the end of the following day to count; saving again updates that day's entry.
         </p>
         <Link
           to="/"

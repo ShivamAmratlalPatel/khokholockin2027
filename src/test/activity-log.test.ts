@@ -1,22 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { changePasscodeSchema, defaultLogDate, entryInputSchema, latestLoggableDate, parseEntrySubmission } from "@/lib/activity-log";
+import { canEditEntryDate, changePasscodeSchema, defaultLogDate, entryInputSchema, latestChallengeDate, parseEntrySubmission } from "@/lib/activity-log";
 
-describe("which days can be logged", () => {
+describe("challenge calendar bounds", () => {
   it("closes days that have not happened yet once the challenge is running", () => {
-    expect(latestLoggableDate(new Date("2027-01-12T10:00:00Z"))).toBe("2027-01-12");
-    expect(latestLoggableDate(new Date("2027-01-12T23:59:00Z"))).toBe("2027-01-12");
-    expect(latestLoggableDate(new Date("2027-01-13T00:01:00Z"))).toBe("2027-01-13");
+    expect(latestChallengeDate(new Date("2027-01-12T10:00:00Z"))).toBe("2027-01-12");
+    expect(latestChallengeDate(new Date("2027-01-12T23:59:00Z"))).toBe("2027-01-12");
+    expect(latestChallengeDate(new Date("2027-01-13T00:01:00Z"))).toBe("2027-01-13");
   });
 
-  it("leaves every January day open before the start and after the end", () => {
-    expect(latestLoggableDate(new Date("2026-12-26T12:00:00Z"))).toBe("2027-01-31");
-    expect(latestLoggableDate(new Date("2027-02-03T12:00:00Z"))).toBe("2027-01-31");
+  it("keeps the results calendar inside January before and after the challenge", () => {
+    expect(latestChallengeDate(new Date("2026-12-26T12:00:00Z"))).toBe("2027-01-31");
+    expect(latestChallengeDate(new Date("2027-02-03T12:00:00Z"))).toBe("2027-01-31");
   });
 
   it("opens the form on today, kept inside January", () => {
     expect(defaultLogDate(new Date("2026-12-26T12:00:00Z"))).toBe("2027-01-01");
     expect(defaultLogDate(new Date("2027-01-20T12:00:00Z"))).toBe("2027-01-20");
     expect(defaultLogDate(new Date("2027-02-03T12:00:00Z"))).toBe("2027-01-31");
+  });
+});
+
+describe("participant editing window", () => {
+  it("allows today and yesterday but locks older and future days", () => {
+    const now = new Date("2027-01-12T10:00:00Z");
+    expect(canEditEntryDate("2027-01-12", now)).toBe(true);
+    expect(canEditEntryDate("2027-01-11", now)).toBe(true);
+    expect(canEditEntryDate("2027-01-10", now)).toBe(false);
+    expect(canEditEntryDate("2027-01-13", now)).toBe(false);
+  });
+
+  it("allows 31 January until the end of 1 February, then locks it", () => {
+    expect(canEditEntryDate("2027-01-31", new Date("2027-02-01T23:59:59Z"))).toBe(true);
+    expect(canEditEntryDate("2027-01-30", new Date("2027-02-01T12:00:00Z"))).toBe(false);
+    expect(canEditEntryDate("2027-01-31", new Date("2027-02-02T00:00:00Z"))).toBe(false);
+  });
+
+  it("does not open participant logging before the challenge starts", () => {
+    expect(canEditEntryDate("2027-01-01", new Date("2026-12-31T23:59:59Z"))).toBe(false);
   });
 });
 

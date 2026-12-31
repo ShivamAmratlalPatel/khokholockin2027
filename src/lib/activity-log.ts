@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ENTRY_LIMITS } from "./challenge";
 import { EVIDENCE_CATEGORIES, type EvidenceChanges, type EvidenceUrls } from "./evidence";
-import { MAX_DATE, MIN_DATE, getLondonDateKey, isDateKey } from "./leaderboards";
+import { MAX_DATE, MIN_DATE, addDays, getLondonDateKey, isDateKey } from "./leaderboards";
 import type { Club } from "./placeholder-data";
 import type { Badge } from "./profiles";
 
@@ -19,15 +19,25 @@ export type SaveResult = { ok: true; entry: LogEntry } | { ok: false; error: str
 
 export const SIGNED_OUT = "Please sign in again.";
 
-/**
- * Latest London day that can be logged. Once the challenge is running, days that
- * have not happened yet are closed. Before it starts, every January day is open
- * so the form can be tried out.
- */
-export function latestLoggableDate(now: Date): string {
+/** Latest challenge day that can hold results, used to bound achievements and the calendar. */
+export function latestChallengeDate(now: Date): string {
   const today = getLondonDateKey(now);
   if (today < MIN_DATE || today > MAX_DATE) return MAX_DATE;
   return today;
+}
+
+/**
+ * Participants can edit only today and yesterday in London, clipped to January.
+ * On 1 February this still allows 31 January until that day's deadline passes.
+ */
+export function canEditEntryDate(date: string, now: Date): boolean {
+  const today = getLondonDateKey(now);
+  return (
+    isDateKey(date) &&
+    date >= MIN_DATE &&
+    date <= MAX_DATE &&
+    (date === today || date === addDays(today, -1))
+  );
 }
 
 export function defaultLogDate(now: Date): string {

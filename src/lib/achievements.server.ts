@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { latestLoggableDate } from "./activity-log";
+import { latestChallengeDate } from "./activity-log";
 import { CHALLENGE_END } from "./challenge";
 import type { ActivityEntry, Athlete } from "./leaderboards";
 import { buildAllProfiles, buildProfile, type Badge } from "./profiles";
@@ -46,7 +46,7 @@ async function loadResults(): Promise<{ athletes: Athlete[]; entries: ActivityEn
 
 function timing() {
   const now = new Date();
-  return { through: latestLoggableDate(now), final: now.getTime() >= CHALLENGE_END };
+  return { through: latestChallengeDate(now), final: now.getTime() >= CHALLENGE_END };
 }
 
 /** One person's badges with progress, worked out from everyone's saved results. */

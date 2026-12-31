@@ -62,7 +62,14 @@ export function ActivityRules() {
             What counts, how to measure it and what evidence to provide for each daily activity.
           </p>
         </div>
-        <div className="grid gap-6 sm:grid-cols-3 sm:gap-5">
+        <div className="min-w-0">
+          <div role="note" aria-label="Logging deadline" className="border-l-2 border-gold bg-gold/10 px-4 py-3">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">Main rule</p>
+            <p className="mt-1 text-sm font-semibold leading-relaxed text-foreground">
+              Log activity by the end of the following day to count. You can add or edit today and yesterday only; after that, the day is locked.
+            </p>
+          </div>
+          <div className="mt-6 grid gap-6 sm:grid-cols-3 sm:gap-5">
           {ACTIVITY_RULES.map((rule, index) => {
             const meta = CATEGORY_META[rule.key];
             const Icon = meta.icon;
@@ -94,6 +101,7 @@ export function ActivityRules() {
               </article>
             );
           })}
+          </div>
         </div>
       </div>
     </section>

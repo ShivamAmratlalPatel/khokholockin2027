@@ -6,7 +6,7 @@ import { CATEGORY_META } from "@/components/category-meta";
 import { BadgeGrid } from "@/components/profile/badge-grid";
 import { GoogleConnectPanel } from "./google-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { defaultLogDate, latestLoggableDate, type LogEntry, type LogParticipant } from "@/lib/activity-log";
+import { canEditEntryDate, defaultLogDate, latestChallengeDate, type LogEntry, type LogParticipant } from "@/lib/activity-log";
 import { getMyEntriesFn, saveEntryFn, signOutFn } from "@/lib/activity-log.functions";
 import { ENTRY_LIMITS } from "@/lib/challenge";
 import { EVIDENCE_ACCEPT, validateEvidenceFile } from "@/lib/evidence";
@@ -35,8 +35,9 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
   const loadEntries = useServerFn(getMyEntriesFn);
   const signOut = useServerFn(signOutFn);
   const [now] = useState(() => new Date());
-  const latest = latestLoggableDate(now);
+  const latest = latestChallengeDate(now);
   const [date, setDate] = useState(() => defaultLogDate(now));
+  const editable = canEditEntryDate(date, now);
   const [savedFor, setSavedFor] = useState<string | null>(null);
   const entries = useQuery({ queryKey: ["log", "entries"], queryFn: () => loadEntries() });
 
@@ -131,6 +132,7 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
           {DAYS.map((day, index) => {
             const has = byDate.has(day);
             const closed = day > latest;
+            const locked = !closed && !canEditEntryDate(day, now);
             return (
               <button
                 key={day}
@@ -138,11 +140,12 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
                 disabled={closed}
                 onClick={() => setDate(day)}
                 aria-pressed={day === date}
-                aria-label={`${dayLabel(day)}${has ? ", entry saved" : closed ? ", not open yet" : ", no entry"}`}
+                aria-label={`${dayLabel(day)}${has ? ", entry saved" : closed ? ", not open yet" : locked ? ", editing closed" : ", no entry"}`}
                 className={cn(
                   "relative flex h-11 items-center justify-center rounded-sm border font-display text-lg font-extrabold transition-colors",
                   closed && "border-transparent text-muted-foreground/40",
-                  !closed && !has && "border-dashed border-border text-muted-foreground hover:border-primary-glow/60",
+                  locked && !has && "border-border/60 text-muted-foreground/60",
+                  !closed && !locked && !has && "border-dashed border-border text-muted-foreground hover:border-primary-glow/60",
                   has && "border-transparent bg-accent text-foreground",
                   day === date && "border-solid border-gold bg-gold/15 text-gold",
                 )}
@@ -155,8 +158,8 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           {now.getTime() < Date.parse(`${MIN_DATE}T00:00:00Z`)
-            ? "The challenge starts on 1 January. Until then every January day is open so you can try the form."
-            : "Green dots are days you've saved. Days that haven't happened yet are closed."}
+            ? "Logging opens on 1 January. You can add or change today and yesterday only."
+            : "You can add or change today and yesterday only. Earlier days stay visible but are read-only."}
         </p>
       </section>
 
@@ -178,6 +181,7 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
           key={`${date}:${entry?.updatedAt ?? "new"}`}
           date={date}
           entry={entry}
+          editable={editable}
           saved={savedFor === date}
           onSavedChange={(saved) => setSavedFor(saved ? date : null)}
         />
@@ -207,11 +211,13 @@ export function EntryForm({ participant, googleLinked }: { participant: LogParti
 function DayFields({
   date,
   entry,
+  editable,
   saved,
   onSavedChange,
 }: {
   date: string;
   entry: LogEntry | undefined;
+  editable: boolean;
   saved: boolean;
   onSavedChange: (saved: boolean) => void;
 }) {
@@ -306,6 +312,7 @@ function DayFields({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (!editable) return;
     const values: Record<CategoryKey, number> = { steps: 0, cardio: 0, lifts: 0 };
     const found: Partial<Record<CategoryKey, string>> = {};
     for (const key of CATEGORY_KEYS) {
@@ -346,9 +353,11 @@ function DayFields({
             : "border-border bg-background/40 text-muted-foreground",
         )}
       >
-        {entry
-          ? `Your saved entry is loaded · last saved ${savedAt(entry.updatedAt)}. Saving changes it.`
-          : "Nothing saved for this day yet."}
+        {!editable
+          ? `${entry ? "Saved entry · " : ""}Editing is closed for this day. Activity must be logged by the end of the following day to count.`
+          : entry
+            ? `Your saved entry is loaded · last saved ${savedAt(entry.updatedAt)}. Saving changes it.`
+            : "Nothing saved for this day yet."}
       </p>
 
       <div className="mt-4 space-y-4">
@@ -390,6 +399,7 @@ function DayFields({
                 autoComplete="off"
                 placeholder="0"
                 maxLength={9}
+                disabled={!editable || mutation.isPending}
                 value={text[key]}
                 onChange={(event) => {
                   setText((current) => ({ ...current, [key]: event.target.value }));
@@ -421,7 +431,7 @@ function DayFields({
                   type="file"
                   accept={EVIDENCE_ACCEPT}
                   aria-label={`${meta.field} evidence photo`}
-                  disabled={mutation.isPending}
+                  disabled={!editable || mutation.isPending}
                   className="sr-only"
                   onChange={(event) => {
                     choosePhoto(key, event.target.files?.[0]);
@@ -432,7 +442,7 @@ function DayFields({
                   <button
                     type="button"
                     aria-label={`${hasPhoto ? "Replace" : "Add"} ${meta.field.toLowerCase()} evidence`}
-                    disabled={mutation.isPending}
+                    disabled={!editable || mutation.isPending}
                     onClick={() => fileInputs.current[key]?.click()}
                     className="inline-flex h-10 items-center gap-2 rounded-sm border border-border px-3 text-xs font-bold uppercase tracking-wider hover:bg-accent disabled:opacity-60"
                   >
@@ -454,7 +464,7 @@ function DayFields({
                     <button
                       type="button"
                       aria-label={`Remove ${meta.field.toLowerCase()} evidence`}
-                      disabled={mutation.isPending}
+                      disabled={!editable || mutation.isPending}
                       onClick={() => removePhoto(key)}
                       className="inline-flex h-10 items-center gap-1.5 rounded-sm px-2 text-xs font-bold text-muted-foreground hover:text-destructive disabled:opacity-60"
                     >
@@ -506,10 +516,10 @@ function DayFields({
 
       <button
         type="submit"
-        disabled={mutation.isPending}
+        disabled={!editable || mutation.isPending}
         className="mt-5 h-14 w-full uppercase tracking-wider rounded-sm bg-gold-gradient px-6 text-base font-bold text-gold-foreground  disabled:opacity-60"
       >
-        {mutation.isPending ? "Saving…" : entry ? "Update entry" : "Save entry"}
+        {!editable ? "Editing closed" : mutation.isPending ? "Saving…" : entry ? "Update entry" : "Save entry"}
       </button>
     </form>
   );

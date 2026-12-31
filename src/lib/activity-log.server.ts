@@ -2,7 +2,7 @@ import { useSession as readSession } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   SIGNED_OUT,
-  latestLoggableDate,
+  canEditEntryDate,
   type ChangeResult,
   type EntriesResult,
   type EntryInput,
@@ -262,8 +262,8 @@ export async function saveEntry(
 ): Promise<SaveResult> {
   const me = await loadReady();
   if (!me) return { ok: false, error: SIGNED_OUT };
-  if (input.date > latestLoggableDate(new Date())) {
-    return { ok: false, error: "That day hasn't happened yet." };
+  if (!canEditEntryDate(input.date, new Date())) {
+    return { ok: false, error: "This day is locked. Activity must be logged by the end of the following day to count." };
   }
 
   const existing = await supabaseAdmin
