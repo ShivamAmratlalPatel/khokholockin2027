@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   CalendarDays,
   ChevronRight,
@@ -37,7 +38,8 @@ import {
 } from "@/lib/leaderboards";
 import { useActivities } from "@/lib/activity-store";
 import { CLUB_NAME, compact, fmt, initials } from "@/lib/format";
-import { SAMPLE_ATHLETES, type CategoryKey } from "@/lib/placeholder-data";
+import type { CategoryKey } from "@/lib/placeholder-data";
+import { rosterQuery } from "@/lib/roster";
 
 const TITLE = "Leaderboards — KHO KHO LOCK IN 2027";
 const DESCRIPTION =
@@ -53,6 +55,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/leaderboards")({
   validateSearch: searchSchema,
+  loader: ({ context }) => context.queryClient.ensureQueryData(rosterQuery),
   head: () => ({
     meta: [
       { title: TITLE },
@@ -64,7 +67,32 @@ export const Route = createFileRoute("/leaderboards")({
     ],
   }),
   component: LeaderboardsPage,
+  errorComponent: LeaderboardsError,
+  notFoundComponent: LeaderboardsNotFound,
 });
+
+function LeaderboardsError({ reset }: ErrorComponentProps) {
+  const router = useRouter();
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10 text-sm">
+      <p className="text-destructive">The leaderboards didn't load.</p>
+      <button
+        type="button"
+        className="mt-2 font-bold text-primary-glow underline"
+        onClick={() => {
+          void router.invalidate();
+          reset();
+        }}
+      >
+        Try again
+      </button>
+    </main>
+  );
+}
+
+function LeaderboardsNotFound() {
+  return <main className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground">This leaderboard doesn't exist.</main>;
+}
 
 const VIEWS: ReadonlyArray<{ key: LeaderboardView; label: string }> = [
   { key: "overall", label: "Overall" },
@@ -95,9 +123,10 @@ function LeaderboardsPage() {
   const week = normaliseWeek(search.week ?? date);
   const month = normaliseMonth(search.month);
   const currentSearch = { view, category, date, week, month };
+  const { data: athletes } = useSuspenseQuery(rosterQuery);
   const entries = useActivities();
   const rows = buildLeaderboard({
-    athletes: SAMPLE_ATHLETES,
+    athletes,
     entries,
     view,
     category,

@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { Award, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Flame, Pencil, Trophy, type LucideIcon } from "lucide-react";
 import { z } from "zod";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { CATEGORY_META } from "@/components/category-meta";
 import { ActivityCalendar } from "@/components/profile/activity-calendar";
 import { ActivityHistory } from "@/components/profile/activity-history";
@@ -18,7 +19,7 @@ import { useActivities } from "@/lib/activity-store";
 import { CHALLENGE_DAYS } from "@/lib/challenge";
 import { CLUB_NAME, dayLabel, fmt, initials } from "@/lib/format";
 import { DEFAULT_DATE, type LeaderboardCategory } from "@/lib/leaderboards";
-import { SAMPLE_ATHLETES } from "@/lib/placeholder-data";
+import { rosterQuery } from "@/lib/roster";
 import { CATEGORY_KEYS, buildProfile, type Position } from "@/lib/profiles";
 import { cn } from "@/lib/utils";
 
@@ -28,8 +29,9 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/athletes/$athleteId")({
   validateSearch: searchSchema,
-  loader: ({ params }) => {
-    const athlete = SAMPLE_ATHLETES.find((item) => item.id === params.athleteId);
+  loader: async ({ params, context }) => {
+    const athletes = await context.queryClient.ensureQueryData(rosterQuery);
+    const athlete = athletes.find((item) => item.id === params.athleteId);
     if (!athlete) throw notFound();
     return { athlete };
   },
@@ -105,10 +107,11 @@ const rankText = (position: Position | null) => (position ? `${position.shared ?
 function ProfilePage() {
   const { athlete } = Route.useLoaderData();
   const search = Route.useSearch();
+  const { data: athletes } = useSuspenseQuery(rosterQuery);
   const entries = useActivities();
   const profile = useMemo(
-    () => buildProfile({ athleteId: athlete.id, athletes: SAMPLE_ATHLETES, entries, through: DEFAULT_DATE }),
-    [athlete.id, entries],
+    () => buildProfile({ athleteId: athlete.id, athletes, entries, through: DEFAULT_DATE }),
+    [athlete.id, athletes, entries],
   );
   const [editing, setEditing] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);

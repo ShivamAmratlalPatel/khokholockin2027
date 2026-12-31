@@ -1,10 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronRight, Search } from "lucide-react";
 import { z } from "zod";
 import { useActivities } from "@/lib/activity-store";
 import { CLUB_NAME, fmt, initials } from "@/lib/format";
 import { CHALLENGE_MONTH, DEFAULT_DATE, buildLeaderboard, getMonday } from "@/lib/leaderboards";
-import { SAMPLE_ATHLETES, type Club } from "@/lib/placeholder-data";
+import type { Club } from "@/lib/placeholder-data";
+import { rosterQuery } from "@/lib/roster";
 import { cn } from "@/lib/utils";
 
 const TITLE = "Athletes — KHO KHO LOCK IN 2027";
@@ -18,6 +20,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/athletes/")({
   validateSearch: searchSchema,
+  loader: ({ context }) => context.queryClient.ensureQueryData(rosterQuery),
   head: () => ({
     meta: [
       { title: TITLE },
@@ -29,7 +32,32 @@ export const Route = createFileRoute("/athletes/")({
     ],
   }),
   component: AthletesPage,
+  errorComponent: AthletesError,
+  notFoundComponent: AthletesNotFound,
 });
+
+function AthletesError({ reset }: ErrorComponentProps) {
+  const router = useRouter();
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10 text-sm">
+      <p className="text-destructive">The athlete list didn't load.</p>
+      <button
+        type="button"
+        className="mt-2 font-bold text-primary-glow underline"
+        onClick={() => {
+          void router.invalidate();
+          reset();
+        }}
+      >
+        Try again
+      </button>
+    </main>
+  );
+}
+
+function AthletesNotFound() {
+  return <main className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground">This athlete list doesn't exist.</main>;
+}
 
 const CLUBS: ReadonlyArray<{ key: Club | "all"; label: string }> = [
   { key: "all", label: "Both clubs" },
@@ -40,12 +68,13 @@ const CLUBS: ReadonlyArray<{ key: Club | "all"; label: string }> = [
 function AthletesPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { data: roster } = useSuspenseQuery(rosterQuery);
   const entries = useActivities();
   const query = (search.q ?? "").trim().toLowerCase();
   const club = search.club === "MCR" || search.club === "LEI" ? search.club : "all";
 
   const rows = buildLeaderboard({
-    athletes: SAMPLE_ATHLETES,
+    athletes: roster,
     entries,
     view: "overall",
     category: "all",
@@ -54,7 +83,7 @@ function AthletesPage() {
     month: CHALLENGE_MONTH,
   });
   const ranked = new Map(rows.map((row) => [row.athlete.id, row]));
-  const athletes = SAMPLE_ATHLETES.map((athlete) => ({ athlete, row: ranked.get(athlete.id) }))
+  const athletes = roster.map((athlete) => ({ athlete, row: ranked.get(athlete.id) }))
     .sort((a, b) => (a.row?.rank ?? 999) - (b.row?.rank ?? 999) || a.athlete.name.localeCompare(b.athlete.name))
     .filter(({ athlete }) => (club === "all" || athlete.club === club) && athlete.name.toLowerCase().includes(query));
 
@@ -67,7 +96,7 @@ function AthletesPage() {
             Athletes<span className="text-gold">.</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            {SAMPLE_ATHLETES.length} Manchester athletes. Open a profile for totals, charts, calendar and badges.
+            {roster.length} Manchester athletes. Open a profile for totals, charts, calendar and badges.
           </p>
         </div>
         <span className="mt-1 shrink-0 rounded-sm border border-gold/30 bg-gold/10 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-gold">

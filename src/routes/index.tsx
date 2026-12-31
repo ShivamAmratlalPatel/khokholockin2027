@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowRight,
@@ -16,7 +17,6 @@ import { ClubLogos } from "@/components/club-logos";
 import { Countdown } from "@/components/countdown";
 import { POINTS_SCALE } from "@/lib/challenge";
 import {
-  ATHLETE_COUNT,
   CATEGORY_LEADERS,
   DAILY_ACTIVITY,
   SAMPLE_DATE_LABEL,
@@ -25,6 +25,7 @@ import {
   type CategoryKey,
   type Club,
 } from "@/lib/placeholder-data";
+import { rosterQuery } from "@/lib/roster";
 import { cn } from "@/lib/utils";
 
 const TITLE = "KHO KHO LOCK IN 2027 — January fitness challenge";
@@ -42,7 +43,12 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(announcementsQuery),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(announcementsQuery),
+      context.queryClient.ensureQueryData(rosterQuery),
+    ]);
+  },
   component: Index,
   errorComponent: HomeError,
   notFoundComponent: () => (
@@ -123,6 +129,7 @@ function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: st
 }
 
 function Hero() {
+  const { data: athletes } = useSuspenseQuery(rosterQuery);
   return (
     <section className="championship-hero overflow-hidden" aria-label="The January championship">
       <div className="grid lg:grid-cols-[minmax(0,1fr)_21rem]">
@@ -180,7 +187,7 @@ function Hero() {
       </div>
       <dl className="grid grid-cols-3 border-t border-border bg-primary/25">
         {[
-          { label: "Athletes", value: String(ATHLETE_COUNT), detail: "The starting field" },
+          { label: "Athletes", value: String(athletes.length), detail: "The starting field" },
           { label: "Days", value: "31", detail: "Every day counts" },
           { label: "Disciplines", value: "03", detail: "Steps · cardio · lifts" },
         ].map((stat) => (
@@ -235,6 +242,7 @@ function SampleTag() {
 }
 
 function DailyActivitySection() {
+  const { data: athletes } = useSuspenseQuery(rosterQuery);
   return (
     <section aria-label="Today's activity">
       <SectionHeading
@@ -285,7 +293,7 @@ function DailyActivitySection() {
                 <div>
                   <dt className="text-muted-foreground">Logged</dt>
                   <dd className="mt-1 font-semibold tabular-nums">
-                    {item.logged} of {ATHLETE_COUNT}
+                    {item.logged} of {athletes.length}
                   </dd>
                 </div>
               </dl>
