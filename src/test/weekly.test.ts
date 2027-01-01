@@ -44,8 +44,8 @@ describe("weekly Instagram post figures", () => {
       result("c", "2027-01-18", 30000),
     ]);
     expect(weekly.leaderboard.map((row) => [row.name, row.points])).toEqual([
-      ["Asha", 43],
-      ["Bharat", 43],
+      ["Asha", 86],
+      ["Bharat", 86],
     ]);
   });
 

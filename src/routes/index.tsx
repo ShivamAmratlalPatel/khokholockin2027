@@ -16,7 +16,7 @@ import { ActivityRules } from "@/components/activity-rules";
 import { Announcements, announcementsQuery } from "@/components/announcements";
 import { ClubLogos } from "@/components/club-logos";
 import { Countdown } from "@/components/countdown";
-import { POINTS_SCALE } from "@/lib/challenge";
+import { POINTS_SCALE, pointsFor } from "@/lib/challenge";
 import { resultsQuery } from "@/lib/activity-store";
 import { buildDashboard, type Dashboard } from "@/lib/dashboard";
 import { dayLabel } from "@/lib/format";
@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 
 const TITLE = "KHO KHO LOCK IN 2027 — January fitness challenge";
 const DESCRIPTION =
-  "Live standings for the Manchester and Leicestershire Kho Kho Clubs challenge: daily steps, cardio and weightlifting, scored 25-18-15-12-10-8-6-4-2-1.";
+  "Live standings for the Manchester and Leicestershire Kho Kho Clubs challenge: daily steps, cardio and weightlifting, scored F1 style, with steps and cardio worth double.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -450,7 +450,7 @@ function CategoryLeaders({ leaders }: { leaders: Dashboard["leaders"] }) {
               <div className="self-center text-right">
                 <p className="font-display text-4xl font-extrabold tabular-nums leading-none">{fmt(leader.value)}</p>
                 <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{leader.unit}</p>
-                <p className="mt-2 text-xs font-semibold text-gold">+{POINTS_SCALE[0]} pts</p>
+                <p className="mt-2 text-xs font-semibold text-gold">+{pointsFor(leader.key, 1)} pts</p>
               </div>
             </article>
           );
@@ -471,19 +471,30 @@ function PointsCard() {
         <p className="sport-label text-primary-glow">The scoring system</p>
         <h2 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none">How points work</h2>
         <p className="mt-3 text-sm text-muted-foreground">
-          Every day, the top ten in each category score points. Ties share the higher points.
+          Every day, the top ten in each category score points. Steps and cardio are worth double weightlifting reps. Ties share the
+          higher points.
         </p>
       </div>
-      <ol className="grid grid-cols-5 gap-y-4 sm:grid-cols-10">
-        {POINTS_SCALE.map((points, i) => (
-          <li key={i} className="border-r border-border px-1 text-center last:border-r-0">
-            <span className="block text-[0.65rem] uppercase tracking-wider text-muted-foreground">P{i + 1}</span>
-            <span className={cn("mt-1 block font-display text-3xl font-extrabold leading-none", i < 3 && "text-gold")}>
-              {points}
-            </span>
-          </li>
+      <div className="space-y-5">
+        {([
+          { key: "steps", label: "Steps and cardio · double points" },
+          { key: "lifts", label: "Weightlifting" },
+        ] as const).map((scale) => (
+          <div key={scale.key}>
+            <h3 className="sport-label text-muted-foreground">{scale.label}</h3>
+            <ol aria-label={scale.label} className="mt-3 grid grid-cols-5 gap-y-4 sm:grid-cols-10">
+              {POINTS_SCALE.map((_, i) => (
+                <li key={i} className="border-r border-border px-1 text-center last:border-r-0">
+                  <span className="block text-[0.65rem] uppercase tracking-wider text-muted-foreground">P{i + 1}</span>
+                  <span className={cn("mt-1 block font-display text-3xl font-extrabold leading-none", i < 3 && "text-gold")}>
+                    {pointsFor(scale.key, i + 1)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
         ))}
-      </ol>
+      </div>
     </section>
   );
 }

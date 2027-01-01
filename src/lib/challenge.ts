@@ -4,6 +4,13 @@ export const CHALLENGE_START = Date.UTC(2027, 0, 1, 0, 0, 0);
 export const CHALLENGE_END = Date.UTC(2027, 1, 1, 0, 0, 0);
 export const CHALLENGE_DAYS = 31;
 export const POINTS_SCALE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1] as const;
+/** Steps and cardio are worth double weightlifting. Applied to every daily score. */
+export const POINTS_MULTIPLIER = { steps: 2, cardio: 2, lifts: 1 } as const;
+
+/** Points for a daily finishing place (1 = first) in one category. */
+export function pointsFor(category: keyof typeof POINTS_MULTIPLIER, rank: number): number {
+  return (POINTS_SCALE[rank - 1] ?? 0) * POINTS_MULTIPLIER[category];
+}
 
 export type ChallengePhase = "upcoming" | "live" | "finished";
 

@@ -279,7 +279,7 @@ function drawPost(ctx: CanvasRenderingContext2D, data: WeeklyPostData, logos: HT
   drawOverall(ctx, data);
   ctx.fillStyle = MUTED;
   ctx.font = body(19, 600);
-  ctx.fillText("F1-STYLE DAILY SCORING  •  TIES SHARE THE HIGHER POINTS", 64, 1300);
+  ctx.fillText("STEPS & CARDIO SCORE DOUBLE  •  TIES SHARE THE HIGHER POINTS", 64, 1300);
 }
 
 function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {

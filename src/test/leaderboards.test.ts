@@ -33,10 +33,10 @@ describe("daily F1 scoring", () => {
       entry("d", 80),
     ]);
     expect(scores.map((score) => [score.athleteId, score.rank, score.points])).toEqual([
-      ["a", 1, 25],
-      ["b", 2, 18],
-      ["c", 2, 18],
-      ["d", 4, 12],
+      ["a", 1, 50],
+      ["b", 2, 36],
+      ["c", 2, 36],
+      ["d", 4, 24],
     ]);
   });
 
@@ -84,8 +84,8 @@ describe("leaderboard aggregation", () => {
       month: "2027-01",
     });
     expect(rows.map((row) => [row.athlete.id, row.points, row.totals.steps, row.daysLogged])).toEqual([
-      ["b", 43, 180, 2],
-      ["a", 43, 170, 2],
+      ["b", 86, 180, 2],
+      ["a", 86, 170, 2],
     ]);
     expect(rows[0]?.rank).toBe(1);
     expect(rows[1]?.rank).toBe(2);

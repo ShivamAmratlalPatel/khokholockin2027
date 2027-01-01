@@ -1,4 +1,4 @@
-import { POINTS_SCALE } from "./challenge";
+import { pointsFor } from "./challenge";
 import type { CategoryKey, Club } from "./placeholder-data";
 
 export const LONDON_TIME_ZONE = "Europe/London";
@@ -160,7 +160,7 @@ export function getDailyScores(entries: ActivityEntry[]): DailyScore[] {
     let previousRank = 0;
     group.forEach((entry, index) => {
       const rank = previous && previous.value === entry.value ? previousRank : index + 1;
-      scores.push({ ...entry, rank, points: POINTS_SCALE[rank - 1] ?? 0 });
+      scores.push({ ...entry, rank, points: pointsFor(entry.category, rank) });
       previous = entry;
       previousRank = rank;
     });

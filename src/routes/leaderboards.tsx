@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { z } from "zod";
 import { cn } from "@/lib/utils";
-import { POINTS_SCALE } from "@/lib/challenge";
+import { POINTS_SCALE, pointsFor } from "@/lib/challenge";
 import {
   CATEGORY_LABELS,
   CATEGORY_UNITS,
@@ -458,21 +458,32 @@ function TieRules() {
       <div>
         <div className="flex items-center gap-2">
           <Info className="size-5 shrink-0 text-primary-glow" aria-hidden />
-          <h2 id="tie-rules-heading" className="font-display text-2xl font-extrabold uppercase">How ties are settled</h2>
+          <h2 id="tie-rules-heading" className="font-display text-2xl font-extrabold uppercase">Points and ties</h2>
         </div>
         <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <li><strong className="text-foreground">Double points:</strong> steps and cardio are worth double weightlifting reps, so a daily win earns {pointsFor("steps", 1)} points in steps or cardio and {pointsFor("lifts", 1)} in weightlifting.</li>
           <li><strong className="text-foreground">Daily scoring:</strong> equal performances share the higher F1 points; the next rank is skipped.</li>
           <li><strong className="text-foreground">Standings:</strong> points, then daily wins, daily podiums, activity total for single-category views, and days logged.</li>
           <li><strong className="text-foreground">Still level:</strong> athletes share the rank and the next rank is skipped.</li>
         </ol>
         <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-primary-glow">All dates use Europe/London · Weeks run Monday–Sunday</p>
       </div>
-      <div className="flex flex-wrap gap-1.5 lg:max-w-xs lg:justify-end" aria-label="F1 points for the top ten">
-        {POINTS_SCALE.map((points, index) => (
-          <span key={points} className={cn("rounded-sm border px-2 py-1.5 text-center", index === 0 ? "border-gold/50 bg-gold/10 text-gold" : "border-border bg-background/40")}>
-            <span className="block text-[0.55rem] font-bold uppercase text-muted-foreground">P{index + 1}</span>
-            <span className="font-display text-xl font-extrabold leading-none">{points}</span>
-          </span>
+      <div className="space-y-4 lg:max-w-xs">
+        {([
+          { key: "steps", label: "Steps and cardio" },
+          { key: "lifts", label: "Weightlifting" },
+        ] as const).map((scale) => (
+          <div key={scale.key}>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{scale.label}</h3>
+            <ol className="mt-2 grid grid-cols-5 gap-1.5" aria-label={`${scale.label} points for the top ten`}>
+              {POINTS_SCALE.map((_, index) => (
+                <li key={index} className={cn("rounded-sm border px-2 py-1.5 text-center", index === 0 ? "border-gold/50 bg-gold/10 text-gold" : "border-border bg-background/40")}>
+                  <span className="block text-[0.55rem] font-bold uppercase text-muted-foreground">P{index + 1}</span>
+                  <span className="font-display text-xl font-extrabold leading-none">{pointsFor(scale.key, index + 1)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         ))}
       </div>
     </section>

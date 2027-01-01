@@ -298,7 +298,7 @@ function drawLeaderboard(
     ctx.fillText("POINTS", 962, y + 89);
     ctx.textAlign = "left";
   });
-  footerNote(ctx, "F1-STYLE DAILY SCORING  •  TIES SHARE THE HIGHER POINTS");
+  footerNote(ctx, "STEPS & CARDIO SCORE DOUBLE  •  TIES SHARE THE HIGHER POINTS");
 }
 
 function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {

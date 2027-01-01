@@ -54,8 +54,8 @@ describe("profile", () => {
 
   it("adds up totals, points and streaks", () => {
     expect(profile?.totals.steps).toBe(30_000);
-    expect(profile?.points).toBe(18 + 25 + 25);
-    expect(profile?.days[2]?.cumulativePoints).toBe(68);
+    expect(profile?.points).toBe(36 + 50 + 50);
+    expect(profile?.days[2]?.cumulativePoints).toBe(136);
     expect(profile?.daysLogged).toBe(3);
     expect(profile?.daysElapsed).toBe(4);
     expect(profile?.bestStreak).toBe(3);
@@ -65,7 +65,7 @@ describe("profile", () => {
   it("reports leaderboard position and the gap to the athlete ahead", () => {
     expect(profile?.positions.all).toMatchObject({ rank: 1, of: 2, ahead: null });
     const other = buildProfile({ athleteId: "b", athletes, entries, through: "2027-01-04" });
-    expect(other?.positions.all).toMatchObject({ rank: 2, ahead: { name: "A", gap: 43 } });
+    expect(other?.positions.all).toMatchObject({ rank: 2, ahead: { name: "A", gap: 86 } });
     expect(other?.positions.cardio).toBeNull();
   });
 

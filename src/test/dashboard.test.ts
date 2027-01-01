@@ -16,7 +16,7 @@ describe("home page standings", () => {
       { athleteId: "a", date: "2027-01-01", category: "lifts", value: 10 },
     ];
     const result = buildDashboard(athletes, entries, "2027-01-01");
-    expect(result.topFive).toEqual([{ id: "a", rank: 1, name: "A", club: "MCR", points: 75, move: 0, todayPoints: 75 }]);
+    expect(result.topFive).toEqual([{ id: "a", rank: 1, name: "A", club: "MCR", points: 125, move: 0, todayPoints: 125 }]);
     expect(result.loggedToday).toBe(1);
     expect(result.leaders.map((leader) => [leader.key, leader.name, leader.value, leader.runnerUp])).toEqual([
       ["steps", "A", 14_173, null],
@@ -33,10 +33,10 @@ describe("home page standings", () => {
       steps("a", "2027-01-03", 9_000),
     ];
     const result = buildDashboard(athletes, entries, "2027-01-02");
-    // B: 18 + 25 = 43. A: 25.
+    // B: 36 + 50 = 86. A: 50.
     expect(result.topFive.map((row) => [row.id, row.points, row.move, row.todayPoints])).toEqual([
-      ["b", 43, 1, 25],
-      ["a", 25, -1, 0],
+      ["b", 86, 1, 50],
+      ["a", 50, -1, 0],
     ]);
     expect(result.activity[0]).toMatchObject({ total: 450, average: 450, logged: 1, change: 50, trend: [0, 0, 0, 0, 0, 300, 450] });
   });

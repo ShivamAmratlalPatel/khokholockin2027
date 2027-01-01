@@ -37,8 +37,8 @@ describe("Instagram story figures", () => {
       result("c", "2027-01-13", 30000),
     ]);
     expect(story.leaderboard.map((row) => [row.name, row.points])).toEqual([
-      ["Asha", 43],
-      ["Bharat", 43],
+      ["Asha", 86],
+      ["Bharat", 86],
     ]);
     expect(story.leaderboard.some((row) => row.name === "Chloe")).toBe(false);
   });
