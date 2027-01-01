@@ -305,6 +305,7 @@ function DayFields({
         return;
       }
       onSavedChange(true);
+      void queryClient.invalidateQueries({ queryKey: ["results"] });
       await queryClient.invalidateQueries({ queryKey: ["log", "entries"] });
     },
     onError: () => setFailure("The entry didn't save. Check your connection and try again."),

@@ -20,7 +20,6 @@ import {
   CATEGORY_LABELS,
   CATEGORY_UNITS,
   CHALLENGE_MONTH,
-  DEFAULT_DATE,
   MAX_DATE,
   MIN_DATE,
   buildLeaderboard,
@@ -36,7 +35,7 @@ import {
   type LeaderboardRow,
   type LeaderboardView,
 } from "@/lib/leaderboards";
-import { useActivities } from "@/lib/activity-store";
+import { resultsQuery } from "@/lib/activity-store";
 import { CLUB_NAME, compact, fmt, initials } from "@/lib/format";
 import type { CategoryKey } from "@/lib/placeholder-data";
 import { rosterQuery } from "@/lib/roster";
@@ -55,7 +54,12 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/leaderboards")({
   validateSearch: searchSchema,
-  loader: ({ context }) => context.queryClient.ensureQueryData(rosterQuery),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(rosterQuery),
+      context.queryClient.ensureQueryData(resultsQuery),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },
@@ -119,12 +123,13 @@ function LeaderboardsPage() {
   const navigate = Route.useNavigate();
   const view = normaliseView(search.view);
   const category = normaliseCategory(search.category);
-  const date = normaliseDate(search.date);
-  const week = normaliseWeek(search.week ?? date);
+  const { data: athletes } = useSuspenseQuery(rosterQuery);
+  const { data: results } = useSuspenseQuery(resultsQuery);
+  const { today, entries } = results;
+  const date = normaliseDate(search.date, today);
+  const week = normaliseWeek(search.week ?? date, today);
   const month = normaliseMonth(search.month);
   const currentSearch = { view, category, date, week, month };
-  const { data: athletes } = useSuspenseQuery(rosterQuery);
-  const entries = useActivities();
   const rows = buildLeaderboard({
     athletes,
     entries,
@@ -222,7 +227,7 @@ function LeaderboardsPage() {
             <p className="mt-2 text-sm text-muted-foreground">{getPeriodDescription(view, date, week, month)}</p>
           </div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Through {formatLondonDate(DEFAULT_DATE, { day: "numeric", month: "short" })}
+            Through {formatLondonDate(today, { day: "numeric", month: "short" })}
           </p>
         </div>
 

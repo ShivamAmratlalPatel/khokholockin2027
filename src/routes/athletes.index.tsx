@@ -2,9 +2,9 @@ import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tan
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronRight, Search } from "lucide-react";
 import { z } from "zod";
-import { useActivities } from "@/lib/activity-store";
+import { resultsQuery } from "@/lib/activity-store";
 import { CLUB_NAME, fmt, initials } from "@/lib/format";
-import { CHALLENGE_MONTH, DEFAULT_DATE, buildLeaderboard, getMonday } from "@/lib/leaderboards";
+import { CHALLENGE_MONTH, buildLeaderboard, getMonday } from "@/lib/leaderboards";
 import type { Club } from "@/lib/placeholder-data";
 import { rosterQuery } from "@/lib/roster";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,12 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/athletes/")({
   validateSearch: searchSchema,
-  loader: ({ context }) => context.queryClient.ensureQueryData(rosterQuery),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(rosterQuery),
+      context.queryClient.ensureQueryData(resultsQuery),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },
@@ -69,17 +74,17 @@ function AthletesPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: roster } = useSuspenseQuery(rosterQuery);
-  const entries = useActivities();
+  const { data: results } = useSuspenseQuery(resultsQuery);
   const query = (search.q ?? "").trim().toLowerCase();
   const club = search.club === "MCR" || search.club === "LEI" ? search.club : "all";
 
   const rows = buildLeaderboard({
     athletes: roster,
-    entries,
+    entries: results.entries,
     view: "overall",
     category: "all",
-    date: DEFAULT_DATE,
-    week: getMonday(DEFAULT_DATE),
+    date: results.today,
+    week: getMonday(results.today),
     month: CHALLENGE_MONTH,
   });
   const ranked = new Map(rows.map((row) => [row.athlete.id, row]));
@@ -166,7 +171,7 @@ function AthletesPage() {
                   <span className="block truncate font-display text-2xl font-bold">{athlete.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">{CLUB_NAME[athlete.club]}</span>
                   <span className="mt-1 block truncate text-[0.7rem] font-semibold text-primary-glow">
-                    {row ? `P${row.rank} · ${fmt(row.points)} pts · ${row.daysLogged} days` : "Nothing logged yet"}
+                    {row ? `P${row.rank} · ${fmt(row.points)} pts · ${row.daysLogged} ${row.daysLogged === 1 ? "day" : "days"}` : "Nothing logged yet"}
                   </span>
                 </span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />

@@ -5,7 +5,6 @@ export const LONDON_TIME_ZONE = "Europe/London";
 export const CHALLENGE_MONTH = "2027-01";
 export const MIN_DATE = "2027-01-01";
 export const MAX_DATE = "2027-01-31";
-export const DEFAULT_DATE = "2027-01-12";
 
 export type LeaderboardView = "overall" | "daily" | "weekly" | "monthly";
 export type LeaderboardCategory = "all" | CategoryKey;
@@ -73,9 +72,9 @@ export function isDateKey(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-/** Clamp a calendar date to the January 2027 challenge window. */
-export function normaliseDate(value: string | undefined): string {
-  if (!value || !isDateKey(value)) return DEFAULT_DATE;
+/** Clamp a calendar date to the January 2027 challenge window; anything else becomes the fallback day. */
+export function normaliseDate(value: string | undefined, fallback = MIN_DATE): string {
+  if (!value || !isDateKey(value)) return fallback;
   if (value < MIN_DATE) return MIN_DATE;
   if (value > MAX_DATE) return MAX_DATE;
   return value;
@@ -99,8 +98,8 @@ export function getMonday(dateKey: string): string {
   return addDays(dateKey, offset);
 }
 
-export function normaliseWeek(value: string | undefined): string {
-  return getMonday(normaliseDate(value));
+export function normaliseWeek(value: string | undefined, fallback = MIN_DATE): string {
+  return getMonday(normaliseDate(value, fallback));
 }
 
 export function getLondonDateKey(date: Date): string {

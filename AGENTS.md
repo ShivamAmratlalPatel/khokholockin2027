@@ -31,8 +31,8 @@ use the editor.
 
 ## Project rules
 - The app is dark-only: Manchester defaults live in `:root` of src/styles.css, with Leicestershire overrides under `:root[data-club-theme="leicestershire"]`. Why: visitors can switch club colours without changing app behaviour.
-- Dashboard sample content lives in src/lib/placeholder-data.ts; challenge dates and the points scale live in src/lib/challenge.ts. Why: one place to swap for live data and one source for the rules.
-- Profile, badge and entry-validation logic lives in src/lib/profiles.ts; pages read entries through src/lib/activity-store.ts. Why: one swap point when entries move from sample data to saved data.
+- Challenge dates and the points scale live in src/lib/challenge.ts; "today" on public pages comes from the server with the results, never a fixed date. Why: one source for the rules and no stale day.
+- Profile, badge and entry-validation logic lives in src/lib/profiles.ts; public pages read saved results through `resultsQuery` in src/lib/activity-store.ts, and every write to results or participants invalidates `["results"]`. Why: every page shows the same live results.
 - Participants use an app-built passcode, with optional Google linking after passcode setup: OAuth links live in participant_auth_accounts and are resolved only after Supabase verifies the OAuth user. Every table is closed to the public key and reached only through src/lib/*.server.ts with the service-role client after the session check. Why: participant rows must never be selected by an unverified email or public client.
 - New tables start with `revoke all ... from anon, authenticated`, then grant only the readable columns. Why: this database grants every privilege on new public tables to those roles by default.
 - Activity evidence photos live in the public activity-evidence bucket; src/lib/evidence.server.ts turns the paths stored on activities into plain public links, and only a participant or administrator session check returns them. Why: photos must open from a link without sign-in, while the paths themselves stay out of public table reads.

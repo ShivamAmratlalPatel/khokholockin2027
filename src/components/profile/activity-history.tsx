@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Pencil, Plus } from "lucide-react";
 import { CATEGORY_META } from "@/components/category-meta";
 import { dayLabel, fmt } from "@/lib/format";
 import { CATEGORY_KEYS, type ProfileDay } from "@/lib/profiles";
@@ -7,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const PAGE = 7;
 
-export function ActivityHistory({ days, onEdit }: { days: ProfileDay[]; onEdit: (day: ProfileDay) => void }) {
+export function ActivityHistory({ days }: { days: ProfileDay[] }) {
   const [showAll, setShowAll] = useState(false);
   const past = days.filter((day) => !day.future).reverse();
   const visible = showAll ? past : past.slice(0, PAGE);
@@ -16,33 +15,17 @@ export function ActivityHistory({ days, onEdit }: { days: ProfileDay[]; onEdit: 
       <ol className="overflow-hidden rounded-sm border border-border bg-card ">
         {visible.map((day) => (
           <li key={day.date} data-testid="history-row" className="border-b border-border px-4 py-4 last:border-b-0 sm:px-5">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-              <div className="min-w-0">
-                <p className="font-display text-xl font-extrabold uppercase leading-none">{dayLabel(day.date)}</p>
-                <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                  {day.logged ? (
-                    <>
-                      <span className="text-gold">{day.dayPoints} pts</span> earned that day
-                    </>
-                  ) : (
-                    "No entry yet"
-                  )}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onEdit(day)}
-                aria-label={`${day.logged ? "Edit" : "Add"} entry for ${dayLabel(day.date)}`}
-                className={cn(
-                  "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm px-4 text-sm font-bold transition-colors",
-                  day.logged
-                    ? "border border-border text-foreground hover:bg-accent"
-                    : "bg-primary-gradient text-primary-foreground",
+            <div className="min-w-0">
+              <p className="font-display text-xl font-extrabold uppercase leading-none">{dayLabel(day.date)}</p>
+              <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                {day.logged ? (
+                  <>
+                    <span className="text-gold">{day.dayPoints} pts</span> earned that day
+                  </>
+                ) : (
+                  "No entry yet"
                 )}
-              >
-                {day.logged ? <Pencil className="size-3.5" aria-hidden /> : <Plus className="size-4" aria-hidden />}
-                {day.logged ? "Edit" : "Add"}
-              </button>
+              </p>
             </div>
             {day.logged ? (
               <dl className="mt-3 grid grid-cols-3 gap-2">

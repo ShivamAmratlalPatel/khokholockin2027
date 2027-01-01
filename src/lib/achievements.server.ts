@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { latestChallengeDate } from "./activity-log";
+import { defaultLogDate, latestChallengeDate } from "./activity-log";
 import { CHALLENGE_END } from "./challenge";
 import type { ActivityEntry, Athlete } from "./leaderboards";
 import { buildAllProfiles, buildProfile, type Badge } from "./profiles";
@@ -47,6 +47,13 @@ async function loadResults(): Promise<{ athletes: Athlete[]; entries: ActivityEn
 function timing() {
   const now = new Date();
   return { through: latestChallengeDate(now), final: now.getTime() >= CHALLENGE_END };
+}
+
+/** What the public pages show: results up to the current London day, and which day that is. */
+export async function loadPublicResults(): Promise<{ today: string; final: boolean; entries: ActivityEntry[] }> {
+  const today = defaultLogDate(new Date());
+  const { entries } = await loadResults();
+  return { today, final: timing().final, entries: entries.filter((entry) => entry.date <= today) };
 }
 
 /** One person's badges with progress, worked out from everyone's saved results. */

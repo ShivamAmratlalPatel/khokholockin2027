@@ -61,6 +61,8 @@ export function useAdminAction<I, T extends object>(
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["admin"] }),
         queryClient.invalidateQueries({ queryKey: ["announcements"] }),
+        queryClient.invalidateQueries({ queryKey: ["participants"] }),
+        queryClient.invalidateQueries({ queryKey: ["results"] }),
       ]);
     },
     onError: () => options.setMessage("That didn't work. Please try again."),

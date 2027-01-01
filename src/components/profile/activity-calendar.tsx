@@ -8,11 +8,9 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export function ActivityCalendar({
   days,
   today,
-  onSelect,
 }: {
   days: ProfileDay[];
   today: string;
-  onSelect: (day: ProfileDay) => void;
 }) {
   const first = days[0];
   // Monday-first grid: Sunday (0) sits in the last column.
@@ -32,18 +30,16 @@ export function ActivityCalendar({
           const won = CATEGORY_KEYS.some((key) => day.ranks[key] === 1 && day.points[key] > 0);
           const status = day.future ? "not open yet" : day.logged ? `${day.dayPoints} points` : "no entry";
           return (
-            <button
+            <div
               key={day.date}
-              type="button"
-              disabled={day.future}
-              onClick={() => onSelect(day)}
-              aria-label={`${dayLabel(day.date)}: ${status}${day.future ? "" : ". Edit entry"}`}
+              role="img"
+              aria-label={`${dayLabel(day.date)}: ${status}`}
               className={cn(
-                "flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-sm border text-center transition-colors",
+                "flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-sm border text-center",
                 day.future && "border-transparent bg-background/30 text-muted-foreground/50",
-                !day.future && !day.logged && "border-dashed border-border bg-background/40 text-muted-foreground hover:border-primary-glow/60",
-                day.logged && !won && "border-transparent bg-accent text-foreground hover:bg-primary/40",
-                won && "border-gold/60 bg-gold/15 text-gold hover:bg-gold/25",
+                !day.future && !day.logged && "border-dashed border-border bg-background/40 text-muted-foreground",
+                day.logged && !won && "border-transparent bg-accent text-foreground",
+                won && "border-gold/60 bg-gold/15 text-gold",
                 day.date === today && "ring-2 ring-primary-glow",
               )}
             >
@@ -56,7 +52,7 @@ export function ActivityCalendar({
               <span className="hidden text-[0.6rem] font-bold tabular-nums leading-none text-muted-foreground sm:block">
                 {day.logged ? `${day.dayPoints} pts` : "\u00a0"}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>

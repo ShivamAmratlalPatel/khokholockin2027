@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   createFileRoute,
   Link,
@@ -6,19 +6,18 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Award, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Flame, Pencil, Trophy, type LucideIcon } from "lucide-react";
+import { Award, CalendarDays, ChevronLeft, ChevronRight, Flame, Pencil, Trophy, type LucideIcon } from "lucide-react";
 import { z } from "zod";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CATEGORY_META } from "@/components/category-meta";
 import { ActivityCalendar } from "@/components/profile/activity-calendar";
 import { ActivityHistory } from "@/components/profile/activity-history";
 import { BadgeGrid } from "@/components/profile/badge-grid";
-import { EntryEditor } from "@/components/profile/entry-editor";
 import { DailyChart, ProgressChart, type ChartMetric } from "@/components/profile/profile-charts";
-import { useActivities } from "@/lib/activity-store";
+import { resultsQuery } from "@/lib/activity-store";
 import { CHALLENGE_DAYS } from "@/lib/challenge";
 import { CLUB_NAME, dayLabel, fmt, initials } from "@/lib/format";
-import { DEFAULT_DATE, type LeaderboardCategory } from "@/lib/leaderboards";
+import { type LeaderboardCategory } from "@/lib/leaderboards";
 import { rosterQuery } from "@/lib/roster";
 import { CATEGORY_KEYS, buildProfile, type Position } from "@/lib/profiles";
 import { cn } from "@/lib/utils";
@@ -30,7 +29,10 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/athletes/$athleteId")({
   validateSearch: searchSchema,
   loader: async ({ params, context }) => {
-    const athletes = await context.queryClient.ensureQueryData(rosterQuery);
+    const [athletes] = await Promise.all([
+      context.queryClient.ensureQueryData(rosterQuery),
+      context.queryClient.ensureQueryData(resultsQuery),
+    ]);
     const athlete = athletes.find((item) => item.id === params.athleteId);
     if (!athlete) throw notFound();
     return { athlete };
@@ -108,26 +110,15 @@ function ProfilePage() {
   const { athlete } = Route.useLoaderData();
   const search = Route.useSearch();
   const { data: athletes } = useSuspenseQuery(rosterQuery);
-  const entries = useActivities();
+  const { data: results } = useSuspenseQuery(resultsQuery);
   const profile = useMemo(
-    () => buildProfile({ athleteId: athlete.id, athletes, entries, through: DEFAULT_DATE }),
-    [athlete.id, athletes, entries],
+    () => buildProfile({ athleteId: athlete.id, athletes, entries: results.entries, through: results.today, final: results.final }),
+    [athlete.id, athletes, results],
   );
-  const [editing, setEditing] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 4000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
-
   if (!profile) return <AthleteNotFound />;
 
   const metric: ChartMetric = METRICS.find((item) => item.key === search.chart)?.key ?? "steps";
   const overall = profile.positions.all;
-  const editingDay = profile.days.find((day) => day.date === editing) ?? null;
-  const today = profile.days.find((day) => day.date === profile.through);
   const earned = profile.badges.filter((badge) => badge.earned).length;
   const leader = overall?.rank === 1;
 
@@ -184,16 +175,13 @@ function ProfilePage() {
             </div>
           </div>
         </div>
-        {today ? (
-          <button
-            type="button"
-            onClick={() => setEditing(today.date)}
-            className="relative mt-5 inline-flex h-11 items-center gap-2 rounded-sm bg-gold-gradient px-5 text-sm font-bold text-gold-foreground "
-          >
-            <Pencil className="size-4" aria-hidden />
-            {today.logged ? "Edit today's entry" : "Add today's entry"}
-          </button>
-        ) : null}
+        <Link
+          to="/log"
+          className="relative mt-5 inline-flex h-11 items-center gap-2 rounded-sm bg-gold-gradient px-5 text-sm font-bold text-gold-foreground "
+        >
+          <Pencil className="size-4" aria-hidden />
+          Log your activity
+        </Link>
       </header>
 
       <Section id="totals" eyebrow={`Through ${dayLabel(profile.through)}`} title="Cumulative totals">
@@ -303,14 +291,14 @@ function ProfilePage() {
       </Section>
 
       <div className="grid gap-x-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <Section id="calendar" eyebrow="Tap a day to edit" title="January calendar">
+        <Section id="calendar" eyebrow="Every day counts" title="January calendar">
           <div className="border-l border-border pl-3  sm:p-5">
-            <ActivityCalendar days={profile.days} today={profile.through} onSelect={(day) => setEditing(day.date)} />
+            <ActivityCalendar days={profile.days} today={profile.through} />
           </div>
         </Section>
 
         <Section id="history" eyebrow="Newest first" title="Activity history">
-          <ActivityHistory days={profile.days} onEdit={(day) => setEditing(day.date)} />
+          <ActivityHistory days={profile.days} />
         </Section>
       </div>
 
@@ -318,16 +306,6 @@ function ProfilePage() {
         <BadgeGrid badges={profile.badges} />
       </Section>
 
-      <EntryEditor athlete={athlete} day={editingDay} onClose={() => setEditing(null)} onSaved={setNotice} />
-
-      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6">
-        {notice ? (
-          <p className="inline-flex items-center gap-2 rounded-sm border border-success/40 bg-card px-4 py-2.5 text-sm font-bold text-foreground ">
-            <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
-            {notice}
-          </p>
-        ) : null}
-      </div>
     </main>
   );
 }

@@ -2,7 +2,6 @@ import { CHALLENGE_DAYS, ENTRY_LIMITS } from "./challenge";
 import { fmt, shortDate } from "./format";
 import {
   CHALLENGE_MONTH,
-  DEFAULT_DATE,
   MAX_DATE,
   MIN_DATE,
   addDays,
@@ -246,7 +245,7 @@ export type BuildProfileOptions = {
   athletes: Athlete[];
   entries: ActivityEntry[];
   /** Latest London day with results. */
-  through?: string;
+  through: string;
   /** True once the challenge has ended and the standings are final. */
   final?: boolean;
 };
@@ -275,7 +274,7 @@ export function buildProfile({
   athleteId,
   athletes,
   entries,
-  through = DEFAULT_DATE,
+  through,
   final = false,
 }: BuildProfileOptions): Profile | null {
   const athlete = athletes.find((item) => item.id === athleteId);
@@ -287,7 +286,7 @@ export function buildProfile({
 export function buildAllProfiles({
   athletes,
   entries,
-  through = DEFAULT_DATE,
+  through,
   final = false,
 }: Omit<BuildProfileOptions, "athleteId">): Profile[] {
   const shared = shareWork(athletes, entries, through);

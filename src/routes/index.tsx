@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -16,15 +17,10 @@ import { Announcements, announcementsQuery } from "@/components/announcements";
 import { ClubLogos } from "@/components/club-logos";
 import { Countdown } from "@/components/countdown";
 import { POINTS_SCALE } from "@/lib/challenge";
-import {
-  CATEGORY_LEADERS,
-  DAILY_ACTIVITY,
-  SAMPLE_DATE_LABEL,
-  SAMPLE_DAY,
-  TOP_FIVE,
-  type CategoryKey,
-  type Club,
-} from "@/lib/placeholder-data";
+import { resultsQuery } from "@/lib/activity-store";
+import { buildDashboard, type Dashboard } from "@/lib/dashboard";
+import { dayLabel } from "@/lib/format";
+import type { CategoryKey, Club } from "@/lib/placeholder-data";
 import { rosterQuery } from "@/lib/roster";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +43,7 @@ export const Route = createFileRoute("/")({
     await Promise.all([
       context.queryClient.ensureQueryData(announcementsQuery),
       context.queryClient.ensureQueryData(rosterQuery),
+      context.queryClient.ensureQueryData(resultsQuery),
     ]);
   },
   component: Index,
@@ -92,6 +89,9 @@ const initials = (name: string) =>
     .slice(0, 2);
 
 function Index() {
+  const { data: athletes } = useSuspenseQuery(rosterQuery);
+  const { data: results } = useSuspenseQuery(resultsQuery);
+  const dashboard = useMemo(() => buildDashboard(athletes, results.entries, results.today), [athletes, results]);
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 lg:px-6 lg:py-8">
       <Hero />
@@ -100,14 +100,14 @@ function Index() {
       </div>
       <QuickActions />
       <div className="mt-8">
-        <DailyActivitySection />
+        <DailyActivitySection dashboard={dashboard} today={results.today} athleteCount={athletes.length} />
       </div>
       <div className="mt-10">
         <ActivityRules />
       </div>
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <TopFive />
-        <CategoryLeaders />
+        <TopFive rows={dashboard.topFive} />
+        <CategoryLeaders leaders={dashboard.leaders} />
       </div>
       <div className="mt-10">
         <PointsCard />
@@ -211,7 +211,7 @@ function QuickActions() {
   return (
     <section aria-label="Quick actions" className="mt-5 grid grid-cols-2 border-y border-border lg:grid-cols-4">
       {[
-        { to: "/log" as const, title: "Log activity", detail: "Any day in January" },
+        { to: "/log" as const, title: "Log activity", detail: "Today or yesterday" },
         { to: "/leaderboards" as const, title: "Leaderboards", detail: "Daily · weekly · monthly" },
         { to: "/athletes" as const, title: "Athletes", detail: "Profiles and achievements" },
         { to: "/" as const, title: "How points work", detail: "F1-style scoring", hash: "points" },
@@ -233,33 +233,39 @@ function QuickActions() {
   );
 }
 
-function SampleTag() {
+function LoggedTag({ logged, of }: { logged: number; of: number }) {
   return (
     <span className="shrink-0 border-l-2 border-gold pl-2 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
-      No submissions yet
+      {logged > 0 ? `${logged} of ${of} logged` : "No submissions yet"}
     </span>
   );
 }
 
-function DailyActivitySection() {
-  const { data: athletes } = useSuspenseQuery(rosterQuery);
+function DailyActivitySection({
+  dashboard,
+  today,
+  athleteCount,
+}: {
+  dashboard: Dashboard;
+  today: string;
+  athleteCount: number;
+}) {
   return (
     <section aria-label="Today's activity">
       <SectionHeading
-        eyebrow={`Day ${SAMPLE_DAY} · ${SAMPLE_DATE_LABEL}`}
+        eyebrow={`Day ${Number(today.slice(-2))} · ${dayLabel(today)}`}
         title="Today's activity"
-        action={<SampleTag />}
+        action={<LoggedTag logged={dashboard.loggedToday} of={athleteCount} />}
       />
       <div className="grid gap-4 sm:grid-cols-3">
-        {DAILY_ACTIVITY.map((item, index) => {
+        {dashboard.activity.map((item, index) => {
           const style = CATEGORY[item.key];
           const peak = Math.max(1, ...item.trend);
-          const up = item.change >= 0;
           return (
             <article key={item.key} className={cn("discipline-panel bg-card px-4 py-5 sm:px-5", style.text)}>
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-display text-2xl font-bold uppercase">
-                  {item.key === "lifts" ? "Weightlifting" : item.label}
+                  {item.label}
                 </h3>
                 <span className="font-display text-lg text-muted-foreground">0{index + 1}</span>
               </div>
@@ -279,9 +285,19 @@ function DailyActivitySection() {
                 ))}
               </div>
               <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-                {up ? <ArrowUp className="size-3" aria-hidden /> : <ArrowDown className="size-3" aria-hidden />}
-                <span className={up ? "text-success" : "text-destructive"}>{Math.abs(item.change)}%</span> vs previous
-                day
+                {item.change === null ? (
+                  "No results the previous day"
+                ) : (
+                  <>
+                    {item.change >= 0 ? (
+                      <ArrowUp className="size-3" aria-hidden />
+                    ) : (
+                      <ArrowDown className="size-3" aria-hidden />
+                    )}
+                    <span className={item.change >= 0 ? "text-success" : "text-destructive"}>{Math.abs(item.change)}%</span> vs
+                    previous day
+                  </>
+                )}
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-3 text-xs text-foreground">
                 <div>
@@ -293,7 +309,7 @@ function DailyActivitySection() {
                 <div>
                   <dt className="text-muted-foreground">Logged</dt>
                   <dd className="mt-1 font-semibold tabular-nums">
-                    {item.logged} of {athletes.length}
+                    {item.logged} of {athleteCount}
                   </dd>
                 </div>
               </dl>
@@ -339,7 +355,7 @@ function Move({ move }: { move: number }) {
   );
 }
 
-function TopFive() {
+function TopFive({ rows }: { rows: Dashboard["topFive"] }) {
   return (
     <section aria-label="Overall top five">
       <SectionHeading
@@ -354,13 +370,13 @@ function TopFive() {
           </Link>
         }
       />
-      {TOP_FIVE.length === 0 ? <p className="border-y border-border py-6 text-sm text-muted-foreground">No points recorded yet.</p> : null}
+      {rows.length === 0 ? <p className="border-y border-border py-6 text-sm text-muted-foreground">No points recorded yet.</p> : null}
       <ol className="grid grid-cols-3 gap-x-2 gap-y-0 sm:gap-x-3">
-        {TOP_FIVE.map((row) => {
+        {rows.map((row) => {
           const podium = row.rank <= 3;
           return (
             <li
-              key={row.name}
+              key={row.id}
               data-testid="top-five-row"
               className={cn(
                 podium
@@ -405,13 +421,13 @@ function TopFive() {
   );
 }
 
-function CategoryLeaders() {
+function CategoryLeaders({ leaders }: { leaders: Dashboard["leaders"] }) {
   return (
     <section aria-label="Category leaders">
-      <SectionHeading eyebrow="Setting the pace" title="Discipline leaders" />
-      {CATEGORY_LEADERS.length === 0 ? <p className="border-y border-border py-6 text-sm text-muted-foreground">No discipline leaders yet.</p> : null}
+      <SectionHeading eyebrow="Setting the pace today" title="Discipline leaders" />
+      {leaders.length === 0 ? <p className="border-y border-border py-6 text-sm text-muted-foreground">No results logged today yet.</p> : null}
       <div className="divide-y divide-border">
-        {CATEGORY_LEADERS.map((leader) => {
+        {leaders.map((leader) => {
           const style = CATEGORY[leader.key];
           return (
             <article
@@ -424,7 +440,11 @@ function CategoryLeaders() {
                 <p className="mt-2 font-display text-2xl font-bold">{leader.name}</p>
                 <p className="text-xs text-muted-foreground">{CLUB_NAME[leader.club]}</p>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {fmt(leader.margin)} {leader.unit} clear of {leader.runnerUp}
+                  {leader.runnerUp === null
+                    ? "First to log today"
+                    : leader.runnerUp.margin > 0
+                      ? `${fmt(leader.runnerUp.margin)} ${leader.unit} clear of ${leader.runnerUp.name}`
+                      : `Level with ${leader.runnerUp.name}`}
                 </p>
               </div>
               <div className="self-center text-right">

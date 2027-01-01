@@ -78,7 +78,7 @@ describe("profile", () => {
   });
 
   it("returns nothing for an unknown athlete", () => {
-    expect(buildProfile({ athleteId: "zzz", athletes, entries })).toBeNull();
+    expect(buildProfile({ athleteId: "zzz", athletes, entries, through: "2027-01-12" })).toBeNull();
   });
 
   it("groups badges into first submission, streaks, daily, cumulative and champions", () => {
