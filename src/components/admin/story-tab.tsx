@@ -6,7 +6,7 @@ import { adminStoryFn } from "@/lib/admin.functions";
 import { deliverFile } from "@/lib/download";
 import { dayLabel } from "@/lib/format";
 import { MAX_DATE, MIN_DATE } from "@/lib/leaderboards";
-import type { StoryFiles } from "@/lib/story-image";
+import type { StoryFiles, StoryTheme, StoryThemes } from "@/lib/story-image";
 import { cn } from "@/lib/utils";
 import { card, goldButton, heading, inputClass, smallButton } from "./shared";
 
@@ -20,6 +20,7 @@ function revoke(files: Prepared | null) {
 
 export function StoryTab({ date, onDate }: { date: string; onDate: (date: string) => void }) {
   const loadStory = useServerFn(adminStoryFn);
+  const [themes, setThemes] = useState<StoryThemes>({ summary: "manchester", leaderboard: "manchester" });
   const [prepared, setPrepared] = useState<Prepared | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +32,7 @@ export function StoryTab({ date, onDate }: { date: string; onDate: (date: string
       const result = await loadStory({ data: { date } });
       if (!result.ok) throw new Error(result.error);
       const { renderStoryImages } = await import("@/lib/story-image");
-      const files = await renderStoryImages(result.story);
+      const files = await renderStoryImages(result.story, themes);
       return {
         files,
         summaryUrl: URL.createObjectURL(files.summary),
@@ -65,6 +66,22 @@ export function StoryTab({ date, onDate }: { date: string; onDate: (date: string
           Two portrait PNG images: the day's totals and winners, then the overall leaderboard using
           every result saved up to that day.
         </p>
+        <p className="mt-2 text-sm text-muted-foreground">Choose colours for each image before creating it. These choices do not change the website colours.</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {(["summary", "leaderboard"] as const).map((image) => (
+            <StoryColourSelector
+              key={image}
+              title={image === "summary" ? "Daily summary colours" : "Live leaderboard colours"}
+              value={themes[image]}
+              disabled={prepare.isPending}
+              onChange={(theme) => {
+                setThemes((current) => ({ ...current, [image]: theme }));
+                setPrepared(null);
+                setError(null);
+              }}
+            />
+          ))}
+        </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <label className="block text-sm font-bold">
             Story date
@@ -156,5 +173,31 @@ function StoryPreview({
         Download PNG
       </button>
     </section>
+  );
+}
+
+function StoryColourSelector({ title, value, disabled, onChange }: {
+  title: string;
+  value: StoryTheme;
+  disabled: boolean;
+  onChange: (value: StoryTheme) => void;
+}) {
+  return (
+    <fieldset disabled={disabled}>
+      <legend className="text-sm font-bold">{title}</legend>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {(["manchester", "leicestershire"] as const).map((theme) => (
+          <button
+            key={theme}
+            type="button"
+            aria-pressed={value === theme}
+            className={cn(smallButton, "min-w-0 px-2", value === theme && "border-gold bg-gold/10 text-gold")}
+            onClick={() => onChange(theme)}
+          >
+            {theme === "manchester" ? "Manchester" : "Leicestershire"}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }

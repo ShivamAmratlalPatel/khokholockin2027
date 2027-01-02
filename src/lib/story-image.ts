@@ -7,16 +7,25 @@ import type { StoryData } from "./story";
 
 const W = 1080;
 const H = 1920;
-const INK = "#f8f6ff";
-const MUTED = "#b4aec8";
-const NAVY = "#101127";
-const PANEL = "#1b1a38";
-const PURPLE = "#a56de2";
-const GOLD = "#f1c75b";
-const CATEGORY_COLOURS: Record<CategoryKey, string> = {
-  steps: "#70d7e8",
-  cardio: "#f18cab",
-  lifts: "#ca8aee",
+const INK = "#ffffff";
+const MUTED = "rgba(255,255,255,0.72)";
+export type StoryTheme = "manchester" | "leicestershire";
+export type StoryThemes = { summary: StoryTheme; leaderboard: StoryTheme };
+type StoryPalette = {
+  navy: string;
+  primary: string;
+  highlight: string;
+  categories: Record<CategoryKey, string>;
+};
+const PALETTES: Record<StoryTheme, StoryPalette> = {
+  manchester: {
+    navy: "#0e2149", primary: "#4839a3", highlight: "#e2d095",
+    categories: { steps: "#ffffff", cardio: "#7864c1", lifts: "#e2d095" },
+  },
+  leicestershire: {
+    navy: "#152e50", primary: "#ee2672", highlight: "#27c6d9",
+    categories: { steps: "#27c6d9", cardio: "#ee2672", lifts: "#ffffff" },
+  },
 };
 const CATEGORY_NAMES: Record<CategoryKey, string> = {
   steps: "STEPS",
@@ -52,8 +61,8 @@ function panel(
   y: number,
   width: number,
   height: number,
-  fill = PANEL,
-  radius = 28,
+  fill = "rgba(255,255,255,0.04)",
+  radius = 0,
 ) {
   ctx.beginPath();
   ctx.roundRect(x, y, width, height, radius);
@@ -107,17 +116,8 @@ function logo(
   ctx.stroke();
 }
 
-function background(ctx: CanvasRenderingContext2D, logos: HTMLImageElement[], page: 1 | 2) {
-  const base = ctx.createLinearGradient(0, 0, W, H);
-  base.addColorStop(0, "#20163d");
-  base.addColorStop(0.48, NAVY);
-  base.addColorStop(1, "#15132e");
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(980, 220, 10, 980, 220, 720);
-  glow.addColorStop(0, "rgba(147,77,208,0.52)");
-  glow.addColorStop(1, "rgba(147,77,208,0)");
-  ctx.fillStyle = glow;
+function background(ctx: CanvasRenderingContext2D, logos: HTMLImageElement[], page: 1 | 2, palette: StoryPalette) {
+  ctx.fillStyle = palette.navy;
   ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = "rgba(255,255,255,0.025)";
   ctx.lineWidth = 2;
@@ -133,7 +133,7 @@ function background(ctx: CanvasRenderingContext2D, logos: HTMLImageElement[], pa
     ctx.lineTo(W, y);
     ctx.stroke();
   }
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = palette.highlight;
   ctx.fillRect(0, 0, W, 12);
   const [mcr, lei] = logos;
   if (mcr) logo(ctx, mcr, 72, 70, 96);
@@ -148,17 +148,17 @@ function background(ctx: CanvasRenderingContext2D, logos: HTMLImageElement[], pa
   ctx.font = body(22, 700);
   ctx.fillText("MANCHESTER + LEICESTERSHIRE KHO KHO CLUBS", 72, 1830);
   ctx.textAlign = "right";
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = palette.highlight;
   ctx.fillText(`${page} / 2`, 1008, 1830);
   ctx.textAlign = "left";
 }
 
-function datePill(ctx: CanvasRenderingContext2D, date: string, y: number) {
+function datePill(ctx: CanvasRenderingContext2D, date: string, y: number, palette: StoryPalette) {
   const label = dayLabel(date).toUpperCase();
   ctx.font = body(27, 700);
   const width = ctx.measureText(label).width + 52;
-  panel(ctx, 72, y, width, 58, "rgba(241,199,91,0.12)", 29);
-  ctx.fillStyle = GOLD;
+  panel(ctx, 72, y, width, 58, "rgba(255,255,255,0.04)");
+  ctx.fillStyle = palette.highlight;
   ctx.fillText(label, 98, y + 39);
 }
 
@@ -168,13 +168,13 @@ function footerNote(ctx: CanvasRenderingContext2D, text: string) {
   ctx.fillText(text, 72, 1768);
 }
 
-function drawSummary(ctx: CanvasRenderingContext2D, data: StoryData, logos: HTMLImageElement[]) {
-  background(ctx, logos, 1);
-  datePill(ctx, data.date, 250);
+function drawSummary(ctx: CanvasRenderingContext2D, data: StoryData, logos: HTMLImageElement[], palette: StoryPalette) {
+  background(ctx, logos, 1, palette);
+  datePill(ctx, data.date, 250, palette);
   ctx.fillStyle = INK;
   ctx.font = display(142, 800, true);
   ctx.fillText("DAILY", 66, 480);
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = palette.highlight;
   ctx.fillText("SUMMARY.", 66, 610);
 
   const metrics = [
@@ -188,19 +188,19 @@ function drawSummary(ctx: CanvasRenderingContext2D, data: StoryData, logos: HTML
       label: "TOTAL STEPS",
       value: fmt(data.summary.steps),
       unit: "STEPS",
-      colour: CATEGORY_COLOURS.steps,
+      colour: palette.categories.steps,
     },
     {
       label: "CARDIO",
       value: fmt(data.summary.cardio),
       unit: "MINUTES",
-      colour: CATEGORY_COLOURS.cardio,
+      colour: palette.categories.cardio,
     },
     {
       label: "WEIGHTLIFTING",
       value: fmt(data.summary.lifts),
       unit: "REPS",
-      colour: CATEGORY_COLOURS.lifts,
+      colour: palette.categories.lifts,
     },
   ];
   metrics.forEach((metric, index) => {
@@ -224,7 +224,7 @@ function drawSummary(ctx: CanvasRenderingContext2D, data: StoryData, logos: HTML
     const y = 1250 + index * 150;
     const leader = data.leaders[category];
     panel(ctx, 72, y, 936, 132);
-    ctx.fillStyle = CATEGORY_COLOURS[category];
+    ctx.fillStyle = palette.categories[category];
     ctx.fillRect(72, y + 22, 7, 88);
     ctx.font = body(21, 700);
     ctx.fillText(CATEGORY_NAMES[category], 106, y + 40);
@@ -233,7 +233,7 @@ function drawSummary(ctx: CanvasRenderingContext2D, data: StoryData, logos: HTML
     textFit(ctx, names, 106, y + 94, 590, 42, 28, (size) => display(size, 700));
     if (leader) {
       ctx.textAlign = "right";
-      ctx.fillStyle = CATEGORY_COLOURS[category];
+      ctx.fillStyle = palette.categories[category];
       textFit(ctx, fmt(leader.value), 972, y + 82, 230, 58, 40, (size) => display(size));
       ctx.fillStyle = MUTED;
       ctx.font = body(18, 700);
@@ -248,13 +248,14 @@ function drawLeaderboard(
   ctx: CanvasRenderingContext2D,
   data: StoryData,
   logos: HTMLImageElement[],
+  palette: StoryPalette,
 ) {
-  background(ctx, logos, 2);
-  datePill(ctx, data.date, 250);
+  background(ctx, logos, 2, palette);
+  datePill(ctx, data.date, 250, palette);
   ctx.fillStyle = INK;
   ctx.font = display(126, 800, true);
   ctx.fillText("LIVE", 66, 462);
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = palette.highlight;
   ctx.fillText("LEADERBOARD.", 66, 578);
   ctx.fillStyle = MUTED;
   ctx.font = body(25, 700);
@@ -273,9 +274,9 @@ function drawLeaderboard(
   data.leaderboard.forEach((row, index) => {
     const y = 700 + index * 128;
     const fill =
-      row.rank === 1 ? "rgba(241,199,91,0.15)" : row.rank <= 3 ? "rgba(165,109,226,0.16)" : PANEL;
-    panel(ctx, 72, y, 936, 110, fill, 24);
-    ctx.fillStyle = row.rank === 1 ? GOLD : row.rank <= 3 ? PURPLE : MUTED;
+      row.rank === 1 ? `${palette.highlight}26` : row.rank <= 3 ? `${palette.primary}29` : "rgba(255,255,255,0.04)";
+    panel(ctx, 72, y, 936, 110, fill);
+    ctx.fillStyle = row.rank === 1 ? palette.highlight : row.rank <= 3 ? palette.primary : MUTED;
     ctx.font = display(54, 800, true);
     ctx.textAlign = "center";
     ctx.fillText(String(row.rank), 132, y + 73);
@@ -290,7 +291,7 @@ function drawLeaderboard(
       y + 86,
     );
     ctx.textAlign = "right";
-    ctx.fillStyle = row.rank === 1 ? GOLD : INK;
+    ctx.fillStyle = row.rank === 1 ? palette.highlight : INK;
     ctx.font = display(54, 800, true);
     ctx.fillText(fmt(row.points), 962, y + 62);
     ctx.fillStyle = MUTED;
@@ -311,7 +312,7 @@ function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /** Real 1080 × 1920 PNGs, ready for Instagram's 9:16 story format. */
-export async function renderStoryImages(data: StoryData): Promise<StoryFiles> {
+export async function renderStoryImages(data: StoryData, themes: StoryThemes): Promise<StoryFiles> {
   await Promise.all([
     document.fonts.load('italic 800 100px "Barlow Condensed"'),
     document.fonts.load('700 30px "Barlow"'),
@@ -319,8 +320,8 @@ export async function renderStoryImages(data: StoryData): Promise<StoryFiles> {
   await document.fonts.ready;
   const logos = await Promise.all([loadImage(manchester.url), loadImage(leicestershire.url)]);
   const summary = surface();
-  drawSummary(summary.ctx, data, logos);
+  drawSummary(summary.ctx, data, logos, PALETTES[themes.summary]);
   const leaderboard = surface();
-  drawLeaderboard(leaderboard.ctx, data, logos);
+  drawLeaderboard(leaderboard.ctx, data, logos, PALETTES[themes.leaderboard]);
   return { summary: await toBlob(summary.canvas), leaderboard: await toBlob(leaderboard.canvas) };
 }
